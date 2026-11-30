@@ -169,7 +169,7 @@ Tests use SQLite in-memory via `aiosqlite` (no Docker needed). `tests/conftest.p
 5. **WS1/WS2/WS6 — UI workstreams** — all three are planning-only, no code started. WS1 (map) needs ArcGIS API key tier confirmation. WS2 (intake form) needs WS5 schema agreement. WS6 (results UI + deployment) needs WS1–WS5 integration-ready.
 
 ### Done
-- [x] WS4 rules engine + contact directory + seed data (35 rules, 26 contacts)
+- [x] WS4 rules engine + contact directory + seed data (35 rules, 35 contacts)
 - [x] CI pipeline (lint, unit tests, spatial tests)
 - [x] Spatial benchmark — all targets PASS
 - [x] Structured logging + request middleware
@@ -202,7 +202,7 @@ Tests use SQLite in-memory via `aiosqlite` (no Docker needed). `tests/conftest.p
 GitHub Actions workflows in `.github/workflows/`:
 - **ci.yml** — three jobs:
   - **lint**: ruff format + lint (required check)
-  - **unit-tests**: 137 SQLite-based tests on every push/PR to `main`
+  - **unit-tests**: 207 SQLite-based tests on every push/PR to `main`
   - **spatial-tests**: PostGIS integration + benchmark, manual `workflow_dispatch` only (requires geodata cache)
 - **cache-geodata.yml** — one-time `workflow_dispatch` to upload `data/raw/` (~260MB) into Actions cache for spatial-tests
 
