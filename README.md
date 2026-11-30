@@ -27,7 +27,7 @@ A web application for reporting water spills in Macomb County, MI. A reporter en
 | WS2 | Incident Intake & Parsing | Structured form + free-text parser → validated incident — **backend complete**: spill parser, material categories (MCPWO protocol), buffer radius, `POST /incidents/parse`, TypeScript types |
 | WS3 | Jurisdiction Layers & Spatial Query | Point/buffer → list of jurisdictions + downstream path — **64 jurisdictions + 1,917 waterways loaded, 38/38 spatial tests passing, GeoJSON endpoints live** |
 | WS4 | Contacts Directory & Rules Engine | Jurisdictions + material + size → contacts with deadlines — **35 rules, 35 contacts (Red Run doc verified), rules engine wired into /lookup** |
-| WS5 | Backend API & Data Model | REST API, DB, JWT auth, RBAC, webhooks — **207 unit tests + 38 spatial + 9 e2e = 254 total passing** |
+| WS5 | Backend API & Data Model | REST API (21 endpoints), DB, JWT auth, RBAC, webhooks — **207 unit tests + 38 spatial + 9 e2e = 254 total passing** |
 | WS6 | Results UI, QA & Deployment | Response/Regulatory panels, end-to-end tests, hosting — *planning only* |
 
 ## API Endpoints
