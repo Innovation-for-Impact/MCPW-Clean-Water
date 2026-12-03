@@ -17,6 +17,7 @@ Configuration via environment variables:
 
 import logging
 import os
+import time
 
 import httpx
 
@@ -32,7 +33,8 @@ ACCELA_AGENCY = os.environ.get("ACCELA_AGENCY", "")
 ACCELA_ENVIRONMENT = os.environ.get("ACCELA_ENVIRONMENT", "TEST")
 ACCELA_RECORD_TYPE = os.environ.get("ACCELA_RECORD_TYPE", "ServiceRequest/Spill/Incident/NA")
 
-_TOKEN_CACHE: dict[str, str] = {}
+_TOKEN_CACHE: dict[str, str | float] = {}
+_TOKEN_TTL_SECONDS = 3300  # 55 minutes (tokens typically expire in 60 min)
 
 
 class AccelaError(Exception):
@@ -59,9 +61,16 @@ class AccelaAdapter:
         }
 
     async def _get_token(self, client: httpx.AsyncClient) -> str:
-        """Obtain an OAuth2 access token via client credentials grant."""
-        if "access_token" in _TOKEN_CACHE:
-            return _TOKEN_CACHE["access_token"]
+        """Obtain an OAuth2 access token via client credentials grant.
+
+        Caches the token with a TTL; expired tokens are re-fetched automatically.
+        """
+        cached_token = _TOKEN_CACHE.get("access_token")
+        cached_at = _TOKEN_CACHE.get("cached_at", 0.0)
+        is_valid = cached_token and isinstance(cached_token, str)
+        is_fresh = (time.monotonic() - float(cached_at)) < _TOKEN_TTL_SECONDS
+        if is_valid and is_fresh:
+            return cached_token
 
         resp = await client.post(
             f"{ACCELA_API_URL}/oauth2/token",
@@ -74,11 +83,13 @@ class AccelaAdapter:
             },
         )
         if resp.status_code != 200:
+            _TOKEN_CACHE.clear()
             raise AccelaError(f"Token request failed: {resp.status_code} {resp.text}")
 
         token_data = resp.json()
         _TOKEN_CACHE["access_token"] = token_data["access_token"]
-        return _TOKEN_CACHE["access_token"]
+        _TOKEN_CACHE["cached_at"] = str(time.monotonic())
+        return token_data["access_token"]
 
     async def create_record(self, event: IncidentEvent) -> dict:
         """Create an Accela record from an incident event.
@@ -105,6 +116,23 @@ class AccelaAdapter:
                         "Content-Type": "application/json",
                     },
                 )
+
+                # Retry once on 401 (expired token)
+                if resp.status_code == 401:
+                    logger.warning("Accela token expired, refreshing and retrying")
+                    _TOKEN_CACHE.clear()
+                    token = await self._get_token(client)
+                    resp = await client.post(
+                        f"{ACCELA_API_URL}/v4/records",
+                        json=mapped,
+                        headers={
+                            "Authorization": token,
+                            "x-accela-appid": ACCELA_APP_ID,
+                            "x-accela-agency": ACCELA_AGENCY,
+                            "Content-Type": "application/json",
+                        },
+                    )
+
                 if resp.status_code not in (200, 201):
                     logger.error("Accela record creation failed: %s %s", resp.status_code, resp.text)
                     raise AccelaError(f"Record creation failed: {resp.status_code}")

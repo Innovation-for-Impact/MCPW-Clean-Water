@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { useMapContext } from '@/context/MapContext';
+import { useAuthContext } from '@/context/AuthContext';
 import LoginForm from '@/components/LoginForm';
 import Header from '@/components/layout/Header';
 import Sidebar from '@/components/layout/Sidebar';
@@ -9,6 +9,7 @@ import ReportSpillPage from '@/components/pages/ReportSpillPage';
 import SpillResultsPage from '@/components/pages/SpillResultsPage';
 import ContactsPage from '@/components/pages/ContactsPage';
 import IncidentsPage from '@/components/pages/IncidentsPage';
+import RulesPage from '@/components/pages/RulesPage';
 import AdminPage from '@/components/pages/AdminPage';
 import './App.css';
 
@@ -29,9 +30,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 }
 
 function AppContent() {
-  const { state } = useMapContext();
+  const { authState } = useAuthContext();
 
-  if (!state.isAuthenticated) {
+  if (!authState.isAuthenticated) {
     return <LoginForm />;
   }
 
@@ -45,6 +46,7 @@ function AppContent() {
           <Route path="/results" element={<SpillResultsPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/incidents" element={<IncidentsPage />} />
+          <Route path="/rules" element={<RulesPage />} />
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </div>

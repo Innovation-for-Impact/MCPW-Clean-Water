@@ -16,9 +16,7 @@ export function useMapView(containerRef: React.RefObject<HTMLDivElement | null>)
       esriConfig.apiKey = apiKey;
     }
 
-    // Use API-key basemap if available, otherwise fall back to free 'streets' basemap
-    const basemap = apiKey ? 'arcgis/streets' : 'streets';
-    const map = new ArcMap({ basemap });
+    const map = new ArcMap({ basemap: 'streets' });
     const view = new MapView({
       container: containerRef.current,
       map,

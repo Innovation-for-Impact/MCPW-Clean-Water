@@ -451,6 +451,63 @@
                         }
                     }
                 }
+            },
+            "patch": {
+                "tags": [
+                    "Incidents"
+                ],
+                "summary": "Update Incident Status",
+                "description": "Update incident status. Closing requires a closure_report.",
+                "operationId": "update_incident_status_incidents__incident_id__patch",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "incident_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Incident Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IncidentUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IncidentSummary"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/events": {
@@ -1734,6 +1791,17 @@
                         "type": "string",
                         "title": "Reporter Name"
                     },
+                    "reporter_phone": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Reporter Phone"
+                    },
                     "time_observed": {
                         "type": "string",
                         "format": "date-time",
@@ -1757,6 +1825,30 @@
                 ],
                 "title": "IncidentSummary",
                 "description": "Lightweight incident representation for list endpoints."
+            },
+            "IncidentUpdate": {
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/IncidentStatus"
+                    },
+                    "closure_report": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Closure Report"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "status"
+                ],
+                "title": "IncidentUpdate",
+                "description": "Payload for PATCH /incidents/{id}."
             },
             "Jurisdiction": {
                 "properties": {

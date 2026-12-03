@@ -18,9 +18,9 @@ export default function Sidebar() {
         <NavLink to="/contacts">
           <span className="sidebar-icon">&#9742;</span> Contacts
         </NavLink>
-        <a href="#">
+        <NavLink to="/rules">
           <span className="sidebar-icon">&#9881;</span> Rules
-        </a>
+        </NavLink>
       </div>
       <div className="sidebar-divider" />
       <div className="sidebar-section">

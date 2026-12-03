@@ -22,10 +22,19 @@ async def evaluate_rules(
     jurisdiction_layers: list[str],
     *,
     db: AsyncSession,
+    jurisdiction_ids: list[str] | None = None,
     material: str | None = None,
     quantity_gallons: float | None = None,
 ) -> tuple[list[Contact], list[Contact]]:
     """Evaluate rules against jurisdictions and incident details.
+
+    Args:
+        jurisdiction_layers: Layer types matched (e.g. ["county", "municipality"]).
+        jurisdiction_ids: Specific jurisdiction IDs matched (e.g. ["county_macomb",
+            "muni_sterling_heights"]). When provided, contacts are filtered to only
+            those whose jurisdiction_id is in this list.
+        material: Material type filter.
+        quantity_gallons: Spill quantity for threshold comparison.
 
     Returns (response_contacts, regulatory_contacts) sorted by priority.
     """
@@ -61,6 +70,10 @@ async def evaluate_rules(
 
     contact_ids = list(best_rule_per_contact.keys())
     contacts_stmt = select(ContactModel).where(ContactModel.id.in_(contact_ids))
+    # Filter contacts to only those whose jurisdiction_id matches the actual
+    # jurisdictions found by the spatial query (not just the layer type).
+    if jurisdiction_ids:
+        contacts_stmt = contacts_stmt.where(ContactModel.jurisdiction_id.in_(jurisdiction_ids))
     contacts_result = await db.execute(contacts_stmt)
     contact_rows = contacts_result.scalars().all()
 

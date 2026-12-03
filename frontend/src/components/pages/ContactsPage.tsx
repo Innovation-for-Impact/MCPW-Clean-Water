@@ -3,45 +3,8 @@ import { Link } from 'react-router-dom';
 import { useMapContext } from '@/context/MapContext';
 import { formatCoordinate } from '@/utils/coordinates';
 import { api } from '@/services/api';
+import ContactCard from '@/components/ContactCard';
 import type { Contact, ContactResponse } from '../../../../shared/api-types';
-
-function ContactCard({ contact, urgent }: { contact: Contact; urgent?: boolean }) {
-  const deadlineClass = !contact.reporting_deadline
-    ? 'deadline-immediate'
-    : contact.reporting_deadline.includes('24')
-      ? 'deadline-24h'
-      : 'deadline-30d';
-  const deadlineLabel = !contact.reporting_deadline ? 'Immediate' : contact.reporting_deadline;
-
-  return (
-    <div className={`contact-row ${urgent ? 'contact-row-response' : 'contact-row-regulatory'}`}>
-      <div className="contact-top">
-        <div>
-          <div className="contact-name">{contact.agency}</div>
-          {contact.jurisdiction_scope && <div className="contact-org">{contact.jurisdiction_scope}</div>}
-        </div>
-        <span className={`deadline-badge ${deadlineClass}`}>{deadlineLabel}</span>
-      </div>
-      {contact.notes && <div className="contact-title">{contact.notes}</div>}
-      <div className="contact-actions">
-        <a href={`tel:${contact.phone.replace(/\D/g, '')}`} className="contact-link contact-link-phone">
-          <span className="contact-link-icon">&#9742;</span> {contact.phone}
-        </a>
-        {contact.after_hours_phone && (
-          <a href={`tel:${contact.after_hours_phone.replace(/\D/g, '')}`} className="contact-link contact-link-phone">
-            <span className="contact-link-icon">&#9742;</span> {contact.after_hours_phone} (after hrs)
-          </a>
-        )}
-        {contact.email && (
-          <a href={`mailto:${contact.email}`} className="contact-link contact-link-email">
-            <span className="contact-link-icon">&#9993;</span> {contact.email}
-          </a>
-        )}
-      </div>
-      {contact.hours && <div className="contact-hours">{contact.hours}</div>}
-    </div>
-  );
-}
 
 // Adapts ContactResponse (from GET /contacts) to Contact shape
 function toContact(c: ContactResponse): Contact {

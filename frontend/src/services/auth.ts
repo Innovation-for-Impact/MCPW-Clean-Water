@@ -4,8 +4,13 @@ import { api } from './api';
 export async function login(username: string, password: string) {
   const { access_token } = await api.post<Token>('/auth/login', { username, password });
   localStorage.setItem('token', access_token);
-  const payload = JSON.parse(atob(access_token.split('.')[1]));
-  return { token: access_token, role: payload.role as string };
+  try {
+    const payload = JSON.parse(atob(access_token.split('.')[1]));
+    return { token: access_token, role: payload.role as string };
+  } catch {
+    localStorage.removeItem('token');
+    throw new Error('Invalid token received from server');
+  }
 }
 
 export function logout() {

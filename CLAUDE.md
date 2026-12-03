@@ -70,10 +70,10 @@ ruff check . && ruff format .
 ### Frontend (`frontend/`)
 React 19 + TypeScript + Vite + ArcGIS Maps SDK 5.x (`@arcgis/core`). Linted with oxlint.
 
-- **State management**: `MapContext` (React Context + `useReducer`) in `src/context/` — shared state for pin, buffer, lookup results, overlay layers, and auth. Actions: `SET_PIN`, `SET_BUFFER`, `SET_LOOKUP_RESULT`, `TOGGLE_LAYER`, `SET_AUTH`, `LOGOUT`.
+- **State management**: Two React Contexts in `src/context/`: `MapContext` (pin, buffer, lookup results, overlay layers — actions: `SET_PIN`, `SET_BUFFER`, `SET_LOOKUP_RESULT`, `TOGGLE_LAYER`, `CLEAR_PIN`, `CLEAR_LOOKUP_RESULT`) and `AuthContext` (token, userRole — actions: `SET_AUTH`, `LOGOUT`). Split to prevent cross-domain re-renders.
 - **Map initialization**: `useMapView` hook creates ArcGIS `MapView` centered on Macomb County (42.65°N, -82.93°W), zoom 11. Falls back to `streets` basemap if no API key.
 - **Core map components** (`src/components/`): `SpillPin` (click-to-pin + drag via SketchViewModel), `ImpactBuffer` (geodesic buffer via `geometryEngine`), `SearchWidget` (ArcGIS Search with US country code), `LayerToggle` (lazy-loads GeoJSON layers from `/layers/` endpoints), `JurisdictionHighlight` (highlights matched jurisdictions from lookup results), `CoordinateDisplay`/`CoordinateInput`, `GeolocateButton`.
-- **Pages**: `ReportSpillPage` (map + intake form), `SpillResultsPage`, `ContactsPage`, `IncidentsPage`, `AdminPage`. Auth-gated via `App.tsx` routing.
+- **Pages**: `ReportSpillPage` (map + intake form with geocodable address field + text parser auto-fill), `SpillResultsPage` (jurisdictions, downstream, inline Response/Regulatory contact panels), `ContactsPage` (standalone contact directory), `IncidentsPage` (history with filters, status management, re-lookup, reporter name + phone), `RulesPage` (notification rules reference), `AdminPage` (stats, verification, health). Auth-gated via `App.tsx` routing.
 - **API client**: `src/services/api.ts` — `apiFetch` wrapper with Bearer token, 401 auto-logout. `src/services/auth.ts` — login/logout with localStorage JWT.
 - **Env vars**: `VITE_ARCGIS_API_KEY` (ArcGIS API key), `VITE_API_URL` (backend URL, defaults to `localhost:8000`)
 
@@ -87,14 +87,15 @@ React 19 + TypeScript + Vite + ArcGIS Maps SDK 5.x (`@arcgis/core`). Linted with
 - **Dependency injection**: `src/api/dependencies.py` provides `get_db` (async session) and `RequireRole` (hierarchical RBAC: admin > responder > viewer — e.g., `RequireRole("viewer")` grants access to all three roles)
 - **Database config**: `src/models/database.py` — reads `DATABASE_URL` env var, creates async engine and session factory. `Base` (DeclarativeBase) lives here.
 - **Lookup orchestration**: `src/services/lookup.py` — `run_lookup` ties spatial queries + rules engine together for `POST /lookup`
-- **Rules engine**: `src/services/rules_engine.py` — `evaluate_rules` matches jurisdiction layers + material + quantity against rules, returns deduplicated contacts sorted by priority
+- **Spill parser**: `src/services/spill_parser.py` — async `parse_spill_text` extracts material, quantity, water body, and location from free text. Geocodes street addresses and intersections (e.g., "Gratiot Ave and Crocker Blvd, Mt Clemens") via US Census Bureau geocoder with ArcGIS fallback, constrained to Macomb County bounding box. Raw text is copied into the Description field on parse.
+- **Rules engine**: `src/services/rules_engine.py` — `evaluate_rules` matches jurisdiction layers + material + quantity against rules, filters contacts by specific jurisdiction IDs from the spatial query, returns deduplicated contacts sorted by priority. 37 rules sourced from MCPWO Spill Response Protocol (2018) and Red Run Drain Spill Response (Sept 2026).
 - **Spatial service**: `src/services/spatial.py` — `lookup_jurisdictions`, `find_nearest_water`, `trace_downstream` (PostGIS queries)
 - **Rate limiting**: `src/api/rate_limit.py` — slowapi limiter, trusts `X-Forwarded-For` only when `TRUSTED_PROXY=true`
 - **Alembic config**: `alembic.ini` sets `script_location = src/alembic`
 - **App entry point**: `src/api/main.py`
 
 ### Models (all inherit from `Base` in `src/models/database.py`)
-- `incident.py` — Geography POINT for spill location
+- `incident.py` — Geography POINT for spill location, `closure_report` text field for incident close-out
 - `jurisdiction.py` — Geography MULTIPOLYGON for jurisdiction boundaries
 - `waterway.py` — Geography LINESTRING for waterways/downstream tracing
 - `webhook_delivery.py` — webhook delivery tracking (attempts, retries, dead-letter)
@@ -113,7 +114,7 @@ Tests use SQLite in-memory via `aiosqlite` (no Docker needed). `tests/conftest.p
 
 **Important**: bcrypt is pinned to 4.0.1 because passlib is incompatible with bcrypt 5.x. `asyncio_mode = "auto"` in `pyproject.toml` means async test functions run without `@pytest.mark.asyncio`.
 
-**Test status**: 207 unit tests (SQLite) + 38 spatial tests (PostGIS) + 9 e2e tests (PostGIS) = **254 total** (2 spatial skipped for TC10 terminal segment).
+**Test status**: 219 unit tests (SQLite) + 38 spatial tests (PostGIS) + 9 e2e tests (PostGIS) = **266 total** (2 spatial skipped for TC10 terminal segment).
 
 ## Environment Variables
 - `SECRET_KEY` — **required**, JWT signing key
@@ -132,11 +133,11 @@ Tests use SQLite in-memory via `aiosqlite` (no Docker needed). `tests/conftest.p
 
 ## Workstreams
 - **WS1**: Map & Geotagging UI — **complete**. React + ArcGIS map with pin, buffer, search, geolocation, layer toggles, jurisdiction highlighting. All in `frontend/`.
-- **WS2**: Incident Intake & Parsing — **complete**. Full intake form with parse auto-fill, validation, submit → lookup → results flow, CERCLA alert, buffer sync.
+- **WS2**: Incident Intake & Parsing — **complete**. Full intake form with geocodable address field, parse auto-fill (async geocoding: Census + ArcGIS fallback, copies raw text to description), 10-digit phone validation, submit → lookup → results flow, CERCLA alert, buffer sync.
 - **WS3**: Jurisdiction Layers & Spatial Query — **complete**. 64 jurisdictions + 1,917 waterways loaded, GeoJSON endpoints live. Drain districts pending MCPWO export.
-- **WS4**: Contacts Directory & Rules Engine — **complete**. 35 rules, 35 contacts, 9 contacts still need phone re-verification.
-- **WS5**: Backend API & Data Model — **complete**. 21 endpoints, JWT auth, RBAC, 254 tests passing.
-- **WS6**: Results UI, QA & Deployment — **in progress**. Page scaffolds built (SpillResults, Contacts, Incidents, Admin). Needs live data wiring on IncidentsPage/AdminPage, e2e test scenarios, deployment.
+- **WS4**: Contacts Directory & Rules Engine — **complete**. 37 rules (from protocol docs), 35 contacts, 9 contacts still need phone re-verification.
+- **WS5**: Backend API & Data Model — **complete**. 22 endpoints (incl. PATCH incidents with status transition enforcement), JWT auth, RBAC, 266 tests passing.
+- **WS6**: Results UI, QA & Deployment — **in progress**. All pages wired to live data: SpillResults (jurisdictions + downstream + inline Response/Regulatory contact panels), Contacts (standalone directory), Incidents (filters, status management with closure reports, re-lookup from history, reporter name + phone), Rules (notification reference from protocol docs), Admin (stats, verification, health). Needs e2e test scenarios, deployment.
 - **UI Wireframes**: 6 HTML pages in `wireframes/` — design reference
 
 ## Data Pipeline
@@ -150,6 +151,7 @@ Tests use SQLite in-memory via `aiosqlite` (no Docker needed). `tests/conftest.p
 - SQLite `ST_DWithin` stub in `conftest.py` always returns `True` — spatial filtering bugs won't be caught by unit tests, only by PostGIS spatial tests.
 - NHD does not include Lake St. Clair as a flowline — the Clinton River terminates at "Clinton River Spillway" near the lake.
 - TC10 `trace_downstream` and `downstream_flags` tests skip because the nearest segment is terminal (no downstream path).
+- Rules engine uses `match_all` in seed to create per-contact rules for municipality-scoped notifications. The `muni_`/`ws_` prefix filter in `seed_rules.py` prevents false matches (e.g., "Public Works" matching county-level contacts).
 - `openapi.json` is committed for reference but not CI-verified (Pydantic version differences cause schema drift). Regenerate with: `SECRET_KEY=x DATABASE_URL="sqlite+aiosqlite:///" python -c "from src.api.main import app; import json; print(json.dumps(app.openapi(), indent=4))" > openapi.json`
 - `RequestLoggingMiddleware` uses Starlette's `BaseHTTPMiddleware` (creates a task per request, prevents streaming). Fine at current scale; revisit if adding SSE.
 
@@ -159,14 +161,14 @@ Tests use SQLite in-memory via `aiosqlite` (no Docker needed). `tests/conftest.p
 ## CI
 
 GitHub Actions workflows in `.github/workflows/`:
-- **ci.yml** — lint (ruff), unit-tests (207 SQLite), spatial-tests (PostGIS, manual `workflow_dispatch` only)
+- **ci.yml** — lint (ruff), unit-tests (219 SQLite), spatial-tests (PostGIS, manual `workflow_dispatch` only)
 - **cache-geodata.yml** — one-time `workflow_dispatch` to upload `data/raw/` (~260MB) for spatial-tests
 
 ## Linting
 
 **Backend**: `ruff.toml` — Python 3.11, line-length 120. Rules: `E`, `F`, `I`, `B`, `RUF`, `BLE` (`B008` ignored for FastAPI `Depends()`). Per-file ignores for forward refs in models and conftest import order.
 
-**Frontend**: oxlint (`.oxlintrc.json`) — React hooks rules + TypeScript + oxc plugins.
+**Frontend**: oxlint (`.oxlintrc.json`) — React hooks rules + TypeScript + oxc plugins. `noImplicitAny: true` in `tsconfig.app.json`.
 
 ## Docker
 
