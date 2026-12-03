@@ -19,6 +19,7 @@ from src.models.database import async_session_factory, engine
 
 # last_verified reflects when these were last confirmed against source docs
 NEEDS_VERIFICATION = date(2018, 5, 22)
+WEB_VERIFIED_2026 = date(2026, 12, 1)  # Web-verified via municipal websites
 VERIFIED_2026 = date(2026, 10, 25)
 RED_RUN_2026 = date(2026, 9, 28)  # Red Run Drain Spill Response document date
 
@@ -168,16 +169,21 @@ SEED_CONTACTS = [
     },
     # ── Municipal DPW contacts (from Spill Response Protocol Table 3) ────
     {
-        "agency": "Chesterfield Township — DPW",
+        "agency": "Chesterfield Township — Public Services",
         "role": "response",
         "jurisdiction_id": "muni_chesterfield_township",
         "jurisdiction_scope": "municipal",
-        "phone": "(586) 949-0400 ext. 3",
+        "phone": "(586) 949-0400 Option 3",
         "after_hours_phone": "(586) 949-2322",
+        "email": "publicservices@chesterfieldtwp.org",
         "hours": "Mon-Fri 7:30am-3:30pm",
         "reporting_deadline": "Immediate",
         "source_url": "https://www.chesterfieldtwp.org",
-        "last_verified": NEEDS_VERIFICATION,
+        "last_verified": WEB_VERIFIED_2026,
+        "notes": (
+            "Director: Mitchell O'Connor, P.E. (moconnor@chesterfieldtwp.org, 586-649-6354). "
+            "Dept renamed from DPW to Public Services. Web-verified 2026-12-01."
+        ),
     },
     {
         "agency": "Clinton Township — DPW",
@@ -215,19 +221,21 @@ SEED_CONTACTS = [
         "phone": "(586) 445-5040",
         "hours": "Mon-Fri 7:30am-3:30pm",
         "reporting_deadline": "Immediate",
-        "source_url": "https://www.cityofeastpointe.net",
+        "source_url": "https://www.eastpointemi.gov",
         "last_verified": NEEDS_VERIFICATION,
+        "notes": "Website moved from cityofeastpointe.net to eastpointemi.gov. City main line: (586) 445-3661. Phone/email still need manual verification.",
     },
     {
         "agency": "City of Fraser — Public Works",
         "role": "response",
         "jurisdiction_id": "muni_fraser",
         "jurisdiction_scope": "municipal",
-        "phone": "(586) 293-3100 ext. 126",
+        "phone": "(586) 293-2001",
         "hours": "Mon-Fri 7:30am-3:30pm",
         "reporting_deadline": "Immediate",
-        "source_url": "https://www.ci.fraser.mi.us",
-        "last_verified": NEEDS_VERIFICATION,
+        "source_url": "https://www.frasercitymi.gov",
+        "last_verified": WEB_VERIFIED_2026,
+        "notes": "DPW direct line updated from (586) 293-3100 ext. 126. Website moved to frasercitymi.gov. Web-verified 2026-12-01.",
     },
     {
         "agency": "Harrison Township — Water and Sewer",
@@ -248,10 +256,12 @@ SEED_CONTACTS = [
         "jurisdiction_scope": "municipal",
         "phone": "(586) 598-0687",
         "after_hours_phone": "(586) 598-1790",
+        "email": "waterandsewer@macomb-mi.gov",
         "hours": "Mon-Fri 7:30am-3:30pm",
         "reporting_deadline": "Immediate",
         "source_url": "https://www.macomb-mi.gov",
-        "last_verified": NEEDS_VERIFICATION,
+        "last_verified": WEB_VERIFIED_2026,
+        "notes": "DPW Director: Kevin Johnson; Asst. Supt: Edward Koenig. Web-verified 2026-12-01.",
     },
     {
         "agency": "City of Roseville — Water Department",
@@ -304,15 +314,20 @@ SEED_CONTACTS = [
         "notes": "Kevin Edmond — per Red Run Drain Spill Response contact list (Sept 2026).",
     },
     {
-        "agency": "City of St Clair Shores — DPW",
+        "agency": "City of St Clair Shores — Public Works & Water",
         "role": "response",
         "jurisdiction_id": "muni_st_clair_shores",
         "jurisdiction_scope": "municipal",
-        "phone": "(586) 445-0600",
+        "phone": "(586) 445-5363",
+        "email": "babcockb@scsmi.net",
         "hours": "Mon-Fri 7am-3:30pm",
         "reporting_deadline": "Immediate",
         "source_url": "https://www.scsmi.net",
-        "last_verified": NEEDS_VERIFICATION,
+        "last_verified": WEB_VERIFIED_2026,
+        "notes": (
+            "Director: Bryan Babcock. DPW Supervisor: Geoffrey Brown (browng@scsmi.net). "
+            "Phone updated from (586) 445-0600. Web-verified 2026-12-01."
+        ),
     },
     {
         "agency": "City of Warren — DPS",
@@ -366,15 +381,20 @@ SEED_CONTACTS = [
         "last_verified": NEEDS_VERIFICATION,
     },
     {
-        "agency": "City of New Baltimore — DPW",
+        "agency": "City of New Baltimore — DPS",
         "role": "response",
         "jurisdiction_id": "muni_new_baltimore",
         "jurisdiction_scope": "municipal",
-        "phone": "(586) 725-2151",
+        "phone": "(586) 725-9511",
+        "email": "nbdps@cityofnewbaltimore.org",
         "hours": "Mon-Fri 7:30am-3:30pm",
         "reporting_deadline": "Immediate",
         "source_url": "https://www.cityofnewbaltimore.org",
-        "last_verified": NEEDS_VERIFICATION,
+        "last_verified": WEB_VERIFIED_2026,
+        "notes": (
+            "Supt: John Klimaszewski. Dept renamed from DPW to DPS. "
+            "Phone updated from (586) 725-2151 (city main line). Web-verified 2026-12-01."
+        ),
     },
     # ── Intercounty — Oakland County (Red Run crosses county line) ──────
     {

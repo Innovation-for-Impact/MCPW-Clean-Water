@@ -11,7 +11,7 @@
 | Phase 3.3 — Data refresh | **Complete** | Per-layer refresh procedure documented in `scripts/inventory.md` |
 | Phase 4.1 — Boundary tests | **Complete** | 10 test cases with real coordinates, 38 spatial tests pass on PostGIS |
 | Phase 4.2 — Performance testing | **Ready** | `scripts/benchmark_spatial.py` created; needs PostGIS run to validate targets |
-| Phase 4.3 — Pilot readiness | **Pending** | Blocked on drain district data and WS1 map integration |
+| Phase 4.3 — Pilot readiness | **Pending** | Drain district data located in MCPWO SDE (2026-12-01) — need export; WS1 map integration pending |
 
 ## Goal
 
@@ -288,7 +288,7 @@ The lookup returns the correct municipality, drain district, subwatershed, recei
 
 ## Open Questions
 
-- [ ] Will Macomb County Public Works share storm sewer and outfall GIS data?
+- [x] ~~Will Macomb County Public Works share storm sewer and outfall GIS data?~~ — Data confirmed in MCPWO enterprise SDE (`gisdata.macomb.county/drains`). 30 drain layers + 21 sewer layers. Need GIS team export (gis.questions@macombgov.org).
 - [ ] Are there known drinking-water intakes downstream on the Clinton River or Lake St. Clair that should be flagged?
 - [ ] Should the downstream trace include tributaries upstream of the spill point (for "what else feeds into this water")?
 - [ ] ArcGIS Online org account available for hosting feature layers, or must we self-serve?

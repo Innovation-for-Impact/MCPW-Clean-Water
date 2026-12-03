@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Macomb County Spill Response</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #002744;
+    --primary: #003366;
+    --accent: #0059B3;
+    --accent-light: #3D8BD4;
+    --sky: #E8F0FE;
+    --ice: #F4F7FB;
+    --white: #FFFFFF;
+    --text: #1A2B3C;
+    --text-muted: #5A6B7C;
+    --border: #C8D3DE;
+    --border-light: #DFE6ED;
+    --success: #1A7A3A;
+    --warning: #B8860B;
+    --danger: #B33A2A;
+    --radius: 3px;
+    --font: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font); color: var(--text); background: var(--white);
+    line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  .header {
+    background: var(--navy); border-bottom: 3px solid var(--accent);
+    padding: 0 24px; display: flex; align-items: center; gap: 20px; height: 72px;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: #fff; flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-family: var(--font); font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #fff; line-height: 1.1;
+  }
+  .logo-text span { font-size: 0.78rem; color: rgba(255,255,255,0.7); }
+  .header-nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .header-nav a {
+    color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    padding: 8px 14px; transition: color 0.15s;
+  }
+  .header-nav a:hover { color: #fff; }
+  .user-badge { color: var(--accent-light); font-size: 0.75rem; font-weight: 700; margin-left: 8px; }
+
+  .layout { display: flex; flex: 1; width: 100%; }
+
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--white);
+    border-right: 1px solid var(--border-light); padding: 24px 0;
+  }
+  .sidebar-section { padding: 0 16px; margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); padding: 0 12px; margin-bottom: 6px;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; color: var(--text); text-decoration: none;
+    font-size: 0.88rem; font-weight: 500; border-radius: var(--radius);
+    border-left: 3px solid transparent; margin: 1px 0; transition: all 0.12s;
+  }
+  .sidebar a:hover { background: var(--ice); color: var(--accent); }
+  .sidebar a.active { background: var(--sky); color: var(--accent); font-weight: 700; border-left-color: var(--accent); }
+  .sidebar-icon { width: 18px; text-align: center; font-size: 0.85rem; opacity: 0.6; }
+  .sidebar a.active .sidebar-icon { opacity: 1; }
+  .sidebar-divider { height: 1px; background: var(--border-light); margin: 16px 16px; }
+
+  .main { flex: 1; padding: 24px 32px 48px; min-width: 0; background: var(--white); }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb .sep { color: var(--border); }
+
+  .page-title {
+    font-family: var(--font-display); font-size: 1.65rem;
+    color: var(--navy); font-weight: 700; margin-bottom: 4px;
+  }
+  .page-subtitle { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: flex; gap: 40px; flex-wrap: wrap;
+    padding-bottom: 20px; margin-bottom: 24px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .stat-item {}
+  .stat-value {
+    font-size: 1.8rem; font-weight: 600; color: var(--navy);
+    line-height: 1; margin-bottom: 2px; letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; margin-bottom: 12px;
+    border-bottom: 2px solid var(--border-light);
+  }
+  .section-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); }
+
+  /* ── TWO-COL ── */
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 32px; margin-bottom: 28px;
+  }
+
+  /* ── COMPACT TABLE ── */
+  .compact-table {
+    width: 100%; border-collapse: collapse; font-size: 0.84rem;
+  }
+  .compact-table th {
+    padding: 8px 0; text-align: left; font-size: 0.7rem; font-weight: 700;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+  }
+  .compact-table td {
+    padding: 10px 0; border-bottom: 1px solid var(--border-light); vertical-align: middle;
+  }
+  .compact-table td:nth-child(2) { padding-left: 12px; }
+  .compact-table th:nth-child(2) { padding-left: 12px; }
+  .compact-table tbody tr:last-child td { border-bottom: none; }
+
+  .status-badge {
+    display: inline-block; font-size: 0.68rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 2px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .status-open { background: #FDECEA; color: var(--danger); }
+  .status-closed { background: #E3F0E8; color: var(--success); }
+  .status-pending { background: #FDF6E8; color: var(--warning); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-section { margin-bottom: 16px; }
+  .progress-header {
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
+  }
+  .progress-label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .progress-value { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+  .progress-track {
+    height: 8px; background: var(--border-light); border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+
+  /* ── VERIFICATION LIST ── */
+  .verify-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 0.85rem;
+  }
+  .verify-item:last-child { border-bottom: none; }
+  .verify-name { font-weight: 600; color: var(--text); }
+  .verify-org { font-size: 0.78rem; color: var(--text-muted); }
+  .verify-badge {
+    font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 2px;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .verify-stale { background: #FDF6E8; color: var(--warning); }
+  .verify-missing { background: #FDECEA; color: var(--danger); }
+
+  /* ── HEALTH ── */
+  .health-row {
+    display: flex; gap: 32px; flex-wrap: wrap;
+  }
+  .health-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+  }
+  .health-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .health-dot-green { background: var(--success); }
+  .health-dot-amber { background: var(--warning); }
+  .health-label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .health-detail { font-size: 0.75rem; color: var(--text-muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; font-family: var(--font); font-size: 0.88rem; font-weight: 700;
+    border: none; border-radius: var(--radius); cursor: pointer; transition: all 0.15s; text-decoration: none;
+  }
+  .btn-secondary { background: var(--white); color: var(--accent); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--sky); }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+  .footer {
+    background: var(--navy); color: rgba(255,255,255,0.65);
+    padding: 28px 32px; font-size: 0.78rem; margin-top: auto;
+  }
+  .footer-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; justify-content: space-between; gap: 32px;
+  }
+  .footer strong { color: rgba(255,255,255,0.85); }
+  .footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+  .footer a:hover { color: #fff; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .two-col { grid-template-columns: 1fr; }
+    .health-row { flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="header-logo">
+    <img src="Macomb_County_Seal_2023_web-transparent-05.png" alt="Macomb County Seal" class="logo-mark">
+    <div class="logo-text">
+      <h1>Macomb County</h1>
+      <span>Spill Response System</span>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Help</a>
+    <span class="user-badge">ADMIN</span>
+  </nav>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Response</div>
+      <a href="#"><span class="sidebar-icon">&#9888;</span> Report Spill</a>
+      <a href="#"><span class="sidebar-icon">&#9776;</span> View Incidents</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Directory</div>
+      <a href="#"><span class="sidebar-icon">&#9742;</span> Contacts</a>
+      <a href="#"><span class="sidebar-icon">&#9881;</span> Rules</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <a href="#" class="active"><span class="sidebar-icon">&#9879;</span> Admin</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">County</div>
+      <a href="#">Elected Officials</a>
+      <a href="#">Career Opportunities</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="#">Home</a> <span class="sep">/</span>
+      <a href="#">Public Works</a> <span class="sep">/</span>
+      <a href="#">Spill Response</a> <span class="sep">/</span>
+      <span>Admin Dashboard</span>
+    </div>
+
+    <h2 class="page-title">Admin Dashboard</h2>
+    <p class="page-subtitle">System overview and administration &middot; Last updated Dec 2, 2026 at 09:15 EST</p>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-value">42</div>
+        <div class="stat-label">Total Incidents</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Open Incidents</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">9</div>
+        <div class="stat-label">Contacts Need Verification</div>
+      </div>
+    </div>
+
+    <!-- TWO-COL: RECENT INCIDENTS + VERIFICATION -->
+    <div class="two-col">
+      <div>
+        <div class="section-header">
+          <span class="section-title">Recent Incidents</span>
+          <a href="#" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        <table class="compact-table">
+          <thead>
+            <tr><th>Date</th><th>Location</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dec 1</td><td style="font-weight:600; color:var(--navy);">12 Mile &amp; Gratiot Ave</td><td><span class="status-badge status-open">Open</span></td></tr>
+            <tr><td>Nov 28</td><td style="font-weight:600; color:var(--navy);">Hall Rd &amp; Hayes</td><td><span class="status-badge status-open">Open</span></td></tr>
+            <tr><td>Nov 22</td><td style="font-weight:600; color:var(--navy);">Garfield Rd near Plumbrook</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+            <tr><td>Nov 15</td><td style="font-weight:600; color:var(--navy);">I-94 &amp; Little Mack</td><td><span class="status-badge status-closed">Closed</span></td></tr>
+            <tr><td>Nov 10</td><td style="font-weight:600; color:var(--navy);">Clinton River at Moravian</td><td><span class="status-badge status-closed">Closed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <span class="section-title">Contact Verification Status</span>
+          <a href="#" class="btn btn-secondary btn-sm">Run Check</a>
+        </div>
+
+        <div class="progress-section">
+          <div class="progress-header">
+            <span class="progress-label">26 of 35 contacts verified</span>
+            <span class="progress-value">74%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 74%;"></div>
+          </div>
+        </div>
+
+        <div class="verify-item"><div><div class="verify-name">Robert Bednar</div><div class="verify-org">Macomb County PW</div></div><span class="verify-badge verify-stale">Needs Phone Call</span></div>
+        <div class="verify-item"><div><div class="verify-name">Dan Astorino</div><div class="verify-org">Macomb County PW</div></div><span class="verify-badge verify-stale">Needs Phone Call</span></div>
+        <div class="verify-item"><div><div class="verify-name">Eastpointe DPW</div><div class="verify-org">City of Eastpointe</div></div><span class="verify-badge verify-missing">No Response</span></div>
+        <div class="verify-item"><div><div class="verify-name">Harrison Twp DPW</div><div class="verify-org">Harrison Township</div></div><span class="verify-badge verify-stale">Needs Phone Call</span></div>
+        <div class="verify-item"><div><div class="verify-name">Ryan - EGLE Dist. 11</div><div class="verify-org">EGLE Warren Office</div></div><span class="verify-badge verify-stale">Needs Phone Call</span></div>
+      </div>
+    </div>
+
+    <!-- SYSTEM HEALTH -->
+    <div class="section-header">
+      <span class="section-title">System Health</span>
+      <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Checked 2 min ago</span>
+    </div>
+    <div class="health-row">
+      <div class="health-item">
+        <span class="health-dot health-dot-green"></span>
+        <div><div class="health-label">API Server</div><div class="health-detail">FastAPI &middot; 254 tests passing &middot; uptime 14d 6h</div></div>
+      </div>
+      <div class="health-item">
+        <span class="health-dot health-dot-green"></span>
+        <div><div class="health-label">Database</div><div class="health-detail">PostGIS 15 &middot; 64 jurisdictions &middot; 1,917 waterways</div></div>
+      </div>
+      <div class="health-item">
+        <span class="health-dot health-dot-amber"></span>
+        <div><div class="health-label">GIS Data</div><div class="health-detail">Last refresh: Nov 4, 2026 &middot; 28 days ago</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>Macomb County Public Works</strong><br>21777 Dunham Road, Clinton Township, MI 48036<br>Phone: (586) 469-5325 &nbsp;|&nbsp; GIS: (586) 469-5285</div>
+    <div><a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Accessibility</a> &nbsp;|&nbsp; <a href="#">macombgov.org</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

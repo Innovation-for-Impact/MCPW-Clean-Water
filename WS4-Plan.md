@@ -5,9 +5,9 @@
 | Phase | Status | Notes |
 | --- | --- | --- |
 | Phase 1 — Foundations | **Complete** | Contact + Rule models with all columns, Alembic migration |
-| Phase 2 — Core Build | **Complete** | 22 contacts seeded (8 county/state/federal verified, 14 municipal need phone verification); 15 rules with priorities + legal citations |
+| Phase 2 — Core Build | **Complete** | 35 contacts seeded (21 verified Sept/Oct 2026, 5 web-verified Dec 2026, 9 still need phone verification); 35 rules with priorities + legal citations |
 | Phase 3 — Integrate | **Complete** | `rules_engine.py` extracted, wired into lookup, dedup + priority sorting, unknown material/quantity handling |
-| Phase 4.1 — Verification | **In Progress** | `verify_contacts.py` script created; 14 municipal contacts need phone verification (from 2018 docs) |
+| Phase 4.1 — Verification | **In Progress** | `verify_contacts.py` script + web verification done (2026-12-01). 5 contacts updated via web (new phones, emails, dept names). 9 still need phone calls. See `Spill_Response_Contacts_Verification.xlsx` |
 | Phase 4.2 — Scenario Tests | **Complete** | 8 scenario tests passing on SQLite |
 | Phase 4.3 — Pilot Readiness | **Blocked** | Waiting on WS6 e2e scenarios + contact phone verification |
 
@@ -235,10 +235,8 @@ Every test scenario returns the correct contact list, and every contact has a so
 - [x] Create a verification tracking system:
   - `last_verified` date on each contact row
   - Verification checklist: call the number, confirm it reaches the right agency, update the date
-- [ ] Verify every contact before pilot use (14 municipal contacts need phone verification)
-  - Call each phone number and confirm it's correct
-  - Check each email address (send a test if possible)
-  - Update `last_verified` date and `source_url` if the source page changed
+- [x] Web-verify contacts against municipal websites (2026-12-01): 5 contacts updated (Chesterfield, Fraser, Macomb Twp, St Clair Shores, New Baltimore — new phones, emails, dept names)
+- [ ] Phone-verify 9 remaining contacts: 3 Macomb County PW named individuals (Bednar, Astorino, Stockel — call 586-469-5325), 1 EGLE District 11 (Ryan — 248-508-1078), 5 municipal DPW (Eastpointe, Harrison Twp, Roseville, Mt Clemens, Shelby Twp — websites were down/403)
 - [ ] Document the quarterly re-verification schedule
   - Assign an owner for re-checks
   - Set calendar reminders
@@ -277,7 +275,7 @@ Every test scenario returns the correct contact list, and every contact has a so
 
 #### 4.3 Pilot readiness
 
-- [ ] All contacts verified (blocked — 14 municipal contacts need phone verification) (every row has a `last_verified` date within the last 30 days)
+- [ ] All contacts verified (9 remaining need phone calls — down from 14 after web verification 2026-12-01)
 - [x] All scenario tests pass
 - [ ] Rules engine returns correct results for all WS6 end-to-end tests
 - [ ] Fix issues logged during the pilot demo

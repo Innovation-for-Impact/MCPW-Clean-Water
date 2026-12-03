@@ -1,0 +1,64 @@
+import { Component, type ReactNode } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useMapContext } from '@/context/MapContext';
+import LoginForm from '@/components/LoginForm';
+import Header from '@/components/layout/Header';
+import Sidebar from '@/components/layout/Sidebar';
+import Footer from '@/components/layout/Footer';
+import ReportSpillPage from '@/components/pages/ReportSpillPage';
+import SpillResultsPage from '@/components/pages/SpillResultsPage';
+import ContactsPage from '@/components/pages/ContactsPage';
+import IncidentsPage from '@/components/pages/IncidentsPage';
+import AdminPage from '@/components/pages/AdminPage';
+import './App.css';
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 32, color: '#B33A2A' }}>
+          <h2>Something went wrong</h2>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 14 }}>{this.state.error.message}</pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AppContent() {
+  const { state } = useMapContext();
+
+  if (!state.isAuthenticated) {
+    return <LoginForm />;
+  }
+
+  return (
+    <div className="app">
+      <Header />
+      <div className="layout">
+        <Sidebar />
+        <Routes>
+          <Route path="/" element={<ReportSpillPage />} />
+          <Route path="/results" element={<SpillResultsPage />} />
+          <Route path="/contacts" element={<ContactsPage />} />
+          <Route path="/incidents" element={<IncidentsPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+        </Routes>
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+    </ErrorBoundary>
+  );
+}

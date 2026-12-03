@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap');
+@import '@arcgis/core/assets/esri/themes/light/main.css';
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #002744;
+  --primary: #003366;
+  --accent: #0059B3;
+  --accent-light: #3D8BD4;
+  --sky: #E8F0FE;
+  --ice: #F4F7FB;
+  --page-bg: #EAEFF4;
+  --white: #FFFFFF;
+  --text: #1A2B3C;
+  --text-muted: #5A6B7C;
+  --border: #C8D3DE;
+  --border-light: #DFE6ED;
+  --success: #1A7A3A;
+  --warning: #B8860B;
+  --danger: #B33A2A;
+  --radius: 3px;
+  --font: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--white);
+  line-height: 1.55;
+  min-height: 100vh;
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+input {
+  font-family: var(--font);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
