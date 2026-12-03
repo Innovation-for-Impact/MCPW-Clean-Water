@@ -223,7 +223,10 @@ SEED_CONTACTS = [
         "reporting_deadline": "Immediate",
         "source_url": "https://www.eastpointemi.gov",
         "last_verified": NEEDS_VERIFICATION,
-        "notes": "Website moved from cityofeastpointe.net to eastpointemi.gov. City main line: (586) 445-3661. Phone/email still need manual verification.",
+        "notes": (
+            "Website moved from cityofeastpointe.net to eastpointemi.gov."
+            " City main line: (586) 445-3661. Phone/email still need manual verification."
+        ),
     },
     {
         "agency": "City of Fraser — Public Works",
@@ -235,7 +238,10 @@ SEED_CONTACTS = [
         "reporting_deadline": "Immediate",
         "source_url": "https://www.frasercitymi.gov",
         "last_verified": WEB_VERIFIED_2026,
-        "notes": "DPW direct line updated from (586) 293-3100 ext. 126. Website moved to frasercitymi.gov. Web-verified 2026-12-01.",
+        "notes": (
+            "DPW direct line updated from (586) 293-3100 ext. 126."
+            " Website moved to frasercitymi.gov. Web-verified 2026-12-01."
+        ),
     },
     {
         "agency": "Harrison Township — Water and Sewer",
