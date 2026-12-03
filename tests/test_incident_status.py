@@ -1,7 +1,5 @@
 """Tests for PATCH /incidents/{id} status transitions."""
 
-import pytest
-
 from tests.conftest import SAMPLE_INCIDENT_BODY
 
 

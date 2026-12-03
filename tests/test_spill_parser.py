@@ -82,9 +82,7 @@ class TestGeocodingIntegration:
     @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock)
     async def test_address_triggers_geocoding(self, mock_geocode):
         mock_geocode.return_value = {"lat": 42.5970, "lon": -82.8740}
-        result = await parse_spill_text(
-            "200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens"
-        )
+        result = await parse_spill_text("200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens")
         assert result["location"] == {"lat": 42.5970, "lon": -82.8740}
         mock_geocode.assert_called_once()
 
@@ -97,7 +95,5 @@ class TestGeocodingIntegration:
     @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock)
     async def test_geocode_failure_returns_no_location(self, mock_geocode):
         mock_geocode.return_value = None
-        result = await parse_spill_text(
-            "200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens"
-        )
+        result = await parse_spill_text("200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens")
         assert "location" not in result

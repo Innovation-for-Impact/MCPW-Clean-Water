@@ -348,9 +348,9 @@ async def main():
                 prefix_map = {"municipality": "muni_", "subwatershed": "ws_"}
                 prefix = prefix_map.get(jtype)
                 matches = [
-                    c for c in contacts
-                    if agency_substr in c.agency
-                    and (prefix is None or c.jurisdiction_id.startswith(prefix))
+                    c
+                    for c in contacts
+                    if agency_substr in c.agency and (prefix is None or c.jurisdiction_id.startswith(prefix))
                 ]
             else:
                 match = next((c for c in contacts if agency_substr in c.agency), None)

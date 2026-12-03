@@ -132,9 +132,10 @@ _STREET_PART = r"(?:\w+\.?\s+){0,3}" + _STREET_SUFFIXES
 _ADDRESS_RE = re.compile(
     r"\b(\d{1,6}\s+"  # street number
     r"(?:[NSEW]\.?\s+)?"  # optional directional
-    + _STREET_PART +  # street name (1-4 words ending in suffix)
-    r"(?:\s+(?:and|&|at)\s+"  # intersection connector
-    + _STREET_PART + r")?"  # cross street
+    + _STREET_PART  # street name (1-4 words ending in suffix)
+    + r"(?:\s+(?:and|&|at)\s+"  # intersection connector
+    + _STREET_PART
+    + r")?"  # cross street
     r")"
     r"(?:,\s*([A-Za-z\s.]+))?"  # optional city after comma
     r"(?=\s*[.,;]|\s+(?:in|near|around|township|county|MI|Michigan)\b|$)",
@@ -169,8 +170,10 @@ async def _geocode_address(address: str) -> dict | None:
                 if matches:
                     coords = matches[0]["coordinates"]
                     lat, lon = coords["y"], coords["x"]
-                    if (_MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
-                            and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]):
+                    if (
+                        _MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
+                        and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]
+                    ):
                         return {"lat": round(lat, 6), "lon": round(lon, 6)}
         except (httpx.HTTPError, KeyError, IndexError, ValueError):
             logger.warning("Census geocoder failed for '%s'", addr)
@@ -193,13 +196,16 @@ async def _geocode_address(address: str) -> dict | None:
                 if candidates and candidates[0].get("score", 0) >= 80:
                     loc = candidates[0]["location"]
                     lat, lon = loc["y"], loc["x"]
-                    if (_MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
-                            and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]):
+                    if (
+                        _MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
+                        and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]
+                    ):
                         return {"lat": round(lat, 6), "lon": round(lon, 6)}
         except (httpx.HTTPError, KeyError, IndexError, ValueError):
             logger.warning("ArcGIS geocoder failed for '%s'", addr)
 
     return None
+
 
 # ---------------------------------------------------------------------------
 # Material detail extraction — specific substance name
@@ -337,7 +343,8 @@ def _extract_address(text: str, city_hint: str | None = None) -> str | None:
     # Fallback: if we have a "near [street] and [street]" pattern
     intersection = re.search(
         r"\bnear\s+((?:\d+\s+)?\w[\w\s.]*?)\s+(?:and|&|at)\s+(\w[\w\s.]*?)(?:\s*[,.]|\s+in\b|\s+near\b|$)",
-        text, re.I,
+        text,
+        re.I,
     )
     if intersection:
         street = f"{intersection.group(1).strip()} and {intersection.group(2).strip()}"
