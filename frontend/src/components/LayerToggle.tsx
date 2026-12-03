@@ -111,8 +111,8 @@ export default function LayerToggle() {
 
         layerCacheRef.current.set(name, layer);
         view.map!.add(layer, 0);
-      } catch (err) {
-        console.error(`Failed to load layer ${name}:`, err);
+      } catch {
+        // Layer load failure — toggle will appear inactive
       }
     },
     [mapViewRef],

@@ -150,8 +150,8 @@ export default function ContactsPage() {
             <span className="panel-title panel-title-response">&#9888; Response - Act Now</span>
             <span className="panel-count">{responseContacts.length} contact{responseContacts.length !== 1 ? 's' : ''}</span>
           </div>
-          {responseContacts.map((c, i) => (
-            <ContactCard key={`resp-${i}`} contact={c} urgent />
+          {responseContacts.map((c) => (
+            <ContactCard key={`resp-${c.agency}-${c.jurisdiction_id}`} contact={c} urgent />
           ))}
           {!loading && responseContacts.length === 0 && (
             <p className="text-muted" style={{ padding: '16px 0' }}>No response contacts{isLookupMode ? ' for this location' : ''}.</p>
@@ -164,8 +164,8 @@ export default function ContactsPage() {
             <span className="panel-title panel-title-regulatory">&#9432; Regulatory - Notify</span>
             <span className="panel-count">{regulatoryContacts.length} contact{regulatoryContacts.length !== 1 ? 's' : ''}</span>
           </div>
-          {regulatoryContacts.map((c, i) => (
-            <ContactCard key={`reg-${i}`} contact={c} />
+          {regulatoryContacts.map((c) => (
+            <ContactCard key={`reg-${c.agency}-${c.jurisdiction_id}`} contact={c} />
           ))}
           {!loading && regulatoryContacts.length === 0 && (
             <p className="text-muted" style={{ padding: '16px 0' }}>No regulatory contacts{isLookupMode ? ' for this location' : ''}.</p>

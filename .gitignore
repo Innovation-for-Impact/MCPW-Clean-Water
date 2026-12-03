@@ -17,5 +17,6 @@ Macomb County Spill Response Project/
 data/raw/
 data/prepared/
 frontend/node_modules/
+frontend/.env
 .DS_Store
 *.aprx

@@ -74,8 +74,11 @@ export default function IncidentsPage() {
   useEffect(() => { fetchIncidents(); }, [fetchIncidents]);
 
   function handleFilter() {
-    setPage(0);
-    fetchIncidents();
+    if (page === 0) {
+      fetchIncidents();
+    } else {
+      setPage(0); // useEffect will fetch when page changes
+    }
   }
 
   function handleClear() {
@@ -83,7 +86,11 @@ export default function IncidentsPage() {
     setMaterial('');
     setSince('');
     setUntil('');
-    setPage(0);
+    if (page !== 0) {
+      setPage(0);
+    } else {
+      fetchIncidents();
+    }
   }
 
   return (
