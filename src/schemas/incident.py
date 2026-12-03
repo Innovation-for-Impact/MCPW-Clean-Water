@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.schemas.enums import (
     IncidentStatus,
@@ -16,14 +16,14 @@ class IncidentCreate(BaseModel):
     location: Location
     water_body: WaterBodyType
     material: MaterialType
-    material_detail: str | None = None
+    material_detail: str | None = Field(default=None, max_length=200)
     quantity: float | None = None
     quantity_unit: QuantityUnit = QuantityUnit.gal
     quantity_gallons: float | None = None
     time_observed: datetime
-    reporter_name: str
-    reporter_phone: str
-    notes: str | None = None
+    reporter_name: str = Field(max_length=200)
+    reporter_phone: str = Field(max_length=20)
+    notes: str | None = Field(default=None, max_length=5000)
     buffer_radius_m: float | None = None
 
 
@@ -40,7 +40,7 @@ class IncidentUpdate(BaseModel):
     """Payload for PATCH /incidents/{id}."""
 
     status: IncidentStatus
-    closure_report: str | None = None
+    closure_report: str | None = Field(default=None, max_length=10000)
 
 
 class IncidentSummary(BaseModel):

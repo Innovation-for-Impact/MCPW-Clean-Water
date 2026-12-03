@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from geoalchemy2 import Geometry
 from geoalchemy2.functions import ST_X, ST_Y
 from pydantic import BaseModel, Field
-from sqlalchemy import cast, select
+from sqlalchemy import cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.background import BackgroundTask
 from starlette.responses import JSONResponse
@@ -99,7 +99,7 @@ async def post_incident(
 async def list_incidents(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(RequireRole("viewer")),
-    status: str | None = Query(default=None, description="Filter by status (open, closed, under_review)"),
+    status: IncidentStatus | None = Query(default=None, description="Filter by status (open, closed, under_review)"),
     material: str | None = Query(default=None, description="Filter by material type"),
     water_body: str | None = Query(default=None, description="Filter by water body type"),
     since: datetime | None = Query(default=None, description="Only incidents created after this datetime"),
@@ -108,22 +108,31 @@ async def list_incidents(
     offset: int = Query(default=0, ge=0),
 ):
     """List incidents with optional filters for analytics and reporting."""
-    stmt = select(IncidentModel).order_by(IncidentModel.created_at.desc())
+    base = select(IncidentModel)
 
     if status:
-        stmt = stmt.where(IncidentModel.status == status)
+        base = base.where(IncidentModel.status == status.value)
     if material:
-        stmt = stmt.where(IncidentModel.material == material)
+        base = base.where(IncidentModel.material == material)
     if water_body:
-        stmt = stmt.where(IncidentModel.water_body == water_body)
+        base = base.where(IncidentModel.water_body == water_body)
     if since:
-        stmt = stmt.where(IncidentModel.created_at >= since)
+        base = base.where(IncidentModel.created_at >= since)
     if until:
-        stmt = stmt.where(IncidentModel.created_at <= until)
+        base = base.where(IncidentModel.created_at <= until)
 
-    stmt = stmt.limit(limit).offset(offset)
+    # Total count for pagination
+    count_result = await db.execute(select(func.count()).select_from(base.subquery()))
+    total = count_result.scalar() or 0
+
+    stmt = base.order_by(IncidentModel.created_at.desc()).limit(limit).offset(offset)
     result = await db.execute(stmt)
-    return result.scalars().all()
+    rows = result.scalars().all()
+
+    return JSONResponse(
+        content=[IncidentSummary.model_validate(r).model_dump(mode="json") for r in rows],
+        headers={"X-Total-Count": str(total)},
+    )
 
 
 @router.get("/incidents/{incident_id}", response_model=Incident)

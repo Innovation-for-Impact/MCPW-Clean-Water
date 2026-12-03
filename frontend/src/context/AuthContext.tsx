@@ -1,5 +1,6 @@
-import { createContext, useContext, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react';
 import type { AuthState, AuthAction } from './types';
+import { setOnUnauthorized } from '../services/api';
 
 const initialAuthState: AuthState = {
   isAuthenticated: false,
@@ -58,6 +59,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, authDispatch] = useReducer(authReducer, undefined, getInitialAuthState);
+
+  // Wire up 401 auto-logout so apiFetch can dispatch LOGOUT
+  useEffect(() => {
+    setOnUnauthorized(() => authDispatch({ type: 'LOGOUT' }));
+  }, [authDispatch]);
 
   return (
     <AuthContext.Provider value={{ authState, authDispatch }}>

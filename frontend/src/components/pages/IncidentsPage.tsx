@@ -47,6 +47,7 @@ export default function IncidentsPage() {
   const canEdit = authState.userRole === 'responder' || authState.userRole === 'admin';
 
   const [incidents, setIncidents] = useState<IncidentSummary[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,7 +69,7 @@ export default function IncidentsPage() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    api.get<IncidentSummary[]>(`/incidents?${new URLSearchParams({
+    api.getWithHeaders<IncidentSummary[]>(`/incidents?${new URLSearchParams({
       ...(status && { status }),
       ...(material && { material }),
       ...(since && { since: new Date(since).toISOString() }),
@@ -76,7 +77,13 @@ export default function IncidentsPage() {
       limit: String(PAGE_SIZE),
       offset: String(page * PAGE_SIZE),
     }).toString()}`)
-      .then((data) => { if (!cancelled) setIncidents(data); })
+      .then(({ data, headers }) => {
+        if (!cancelled) {
+          setIncidents(data);
+          const count = headers.get('X-Total-Count');
+          if (count) setTotalCount(parseInt(count, 10));
+        }
+      })
       .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load incidents.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -166,7 +173,7 @@ export default function IncidentsPage() {
         <div>
           <h2 className="page-title">Incident History</h2>
           <p className="page-subtitle">
-            {loading ? 'Loading...' : `${incidents.length} incident${incidents.length !== 1 ? 's' : ''} shown`}
+            {loading ? 'Loading...' : `${incidents.length} of ${totalCount} incident${totalCount !== 1 ? 's' : ''}`}
           </p>
         </div>
         <Link to="/" className="btn btn-primary">&#9888; Report New Spill</Link>
@@ -281,8 +288,8 @@ export default function IncidentsPage() {
       {/* PAGINATION */}
       <div className="table-footer">
         <span>
-          Page {page + 1}
-          {incidents.length === PAGE_SIZE && ' (more available)'}
+          Page {page + 1} of {Math.max(1, Math.ceil(totalCount / PAGE_SIZE))}
+          {totalCount > 0 && ` (${totalCount} total)`}
         </span>
         <div className="pagination">
           <button
@@ -294,7 +301,7 @@ export default function IncidentsPage() {
           </button>
           <button
             className="btn btn-secondary btn-sm"
-            disabled={incidents.length < PAGE_SIZE}
+            disabled={(page + 1) * PAGE_SIZE >= totalCount}
             onClick={() => setPage((p) => p + 1)}
           >
             Next &raquo;
