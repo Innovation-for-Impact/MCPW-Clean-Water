@@ -14,7 +14,7 @@ from src.api.dependencies import RequireRole, get_db
 from src.models.incident import Incident as IncidentModel
 from src.models.user import User
 from src.schemas.enums import IncidentStatus
-from src.schemas.incident import Incident, IncidentCreate, IncidentSummary
+from src.schemas.incident import Incident, IncidentCreate, IncidentSummary, IncidentUpdate
 from src.services.events import dispatch_webhooks
 from src.services.incidents import create_incident
 from src.services.spill_parser import parse_spill_text
@@ -48,7 +48,7 @@ async def parse_incident_text(
     Returns extracted fields (water_body, material, quantity, etc.).
     Frontend can use this for auto-fill during intake.
     """
-    return parse_spill_text(body.text)
+    return await parse_spill_text(body.text)
 
 
 @router.post("/incidents", response_model=Incident, status_code=201)
@@ -164,3 +164,30 @@ async def get_incident(
         created_at=incident.created_at,
         updated_at=incident.updated_at,
     )
+
+
+@router.patch("/incidents/{incident_id}", response_model=IncidentSummary)
+async def update_incident_status(
+    incident_id: uuid.UUID,
+    body: IncidentUpdate,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(RequireRole("responder")),
+):
+    """Update incident status. Closing requires a closure_report."""
+    stmt = select(IncidentModel).where(IncidentModel.id == incident_id)
+    result = await db.execute(stmt)
+    incident = result.scalar_one_or_none()
+
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    if body.status == IncidentStatus.closed and not body.closure_report:
+        raise HTTPException(status_code=422, detail="A closure report is required to close an incident.")
+
+    incident.status = body.status.value
+    if body.closure_report:
+        incident.closure_report = body.closure_report
+
+    await db.commit()
+    await db.refresh(incident)
+    return incident

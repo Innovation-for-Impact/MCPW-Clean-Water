@@ -27,6 +27,7 @@ class Incident(Base):
     notes: Mapped[str | None] = mapped_column(Text)
     buffer_radius_m: Mapped[float | None] = mapped_column(Float)
     status: Mapped[str] = mapped_column(String(20), default="open", nullable=False)
+    closure_report: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )

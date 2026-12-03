@@ -1,7 +1,13 @@
-"""Tests for spill parser — driven by parser-test-cases.json."""
+"""Tests for spill parser — driven by parser-test-cases.json.
+
+Note: parse_spill_text is async (it may call geocoding APIs for address
+resolution). In unit tests, geocoding calls are mocked out so tests stay
+fast and deterministic.
+"""
 
 import json
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -15,9 +21,10 @@ def _case_id(case: dict) -> str:
     return f"{case['id']}: {case['description']}"
 
 
+@patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
 @pytest.mark.parametrize("case", _CASES, ids=[_case_id(c) for c in _CASES])
-def test_parse_spill_text(case):
-    result = parse_spill_text(case["input"])
+async def test_parse_spill_text(mock_geocode, case):
+    result = await parse_spill_text(case["input"])
     expected = case["expected"]
 
     for key, val in expected.items():
@@ -38,28 +45,59 @@ def test_parse_spill_text(case):
 
 
 class TestParserEdgeCases:
-    def test_comma_separated_quantity(self):
-        result = parse_spill_text("about 1,500 gallons of diesel")
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_comma_separated_quantity(self, mock_geocode):
+        result = await parse_spill_text("about 1,500 gallons of diesel")
         assert result["quantity"] == 1500.0
         assert result["quantity_gallons"] == 1500.0
 
-    def test_mt_clemens_abbreviation(self):
-        result = parse_spill_text("spill near Mt. Clemens")
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_mt_clemens_abbreviation(self, mock_geocode):
+        result = await parse_spill_text("spill near Mt. Clemens")
         assert result["address_hint"] == "Mt. Clemens"
 
-    def test_case_insensitive_water_body(self):
-        result = parse_spill_text("spill in CLINTON RIVER")
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_case_insensitive_water_body(self, mock_geocode):
+        result = await parse_spill_text("spill in CLINTON RIVER")
         assert result["water_body"] == "clinton_river"
 
-    def test_case_insensitive_material(self):
-        result = parse_spill_text("DIESEL fuel leak")
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_case_insensitive_material(self, mock_geocode):
+        result = await parse_spill_text("DIESEL fuel leak")
         assert result["material"] == "oil_fuel"
         assert result["material_detail"] == "diesel"
 
-    def test_minutes_ago(self):
-        result = parse_spill_text("gasoline spill 30 minutes ago")
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_minutes_ago(self, mock_geocode):
+        result = await parse_spill_text("gasoline spill 30 minutes ago")
         assert "time_observed" in result
 
-    def test_this_morning(self):
-        result = parse_spill_text("oil sheen spotted this morning")
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_this_morning(self, mock_geocode):
+        result = await parse_spill_text("oil sheen spotted this morning")
         assert "time_observed" in result
+
+
+class TestGeocodingIntegration:
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock)
+    async def test_address_triggers_geocoding(self, mock_geocode):
+        mock_geocode.return_value = {"lat": 42.5970, "lon": -82.8740}
+        result = await parse_spill_text(
+            "200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens"
+        )
+        assert result["location"] == {"lat": 42.5970, "lon": -82.8740}
+        mock_geocode.assert_called_once()
+
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock)
+    async def test_coordinates_skip_geocoding(self, mock_geocode):
+        result = await parse_spill_text("spill at 42.5867, -82.8740")
+        assert "location" in result
+        mock_geocode.assert_not_called()
+
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock)
+    async def test_geocode_failure_returns_no_location(self, mock_geocode):
+        mock_geocode.return_value = None
+        result = await parse_spill_text(
+            "200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens"
+        )
+        assert "location" not in result

@@ -60,6 +60,8 @@ export default function ReportSpillPage() {
   const [reporterPhone, setReporterPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [rawText, setRawText] = useState('');
+  const [addressInput, setAddressInput] = useState('');
+  const [geocoding, setGeocoding] = useState(false);
 
   // UI state
   const [errors, setErrors] = useState<FormErrors>({});
@@ -80,16 +82,49 @@ export default function ReportSpillPage() {
     dispatch({ type: 'SET_BUFFER', payload: radius });
   }, [quantityGallons, dispatch]);
 
-  const locationDisplay = state.pin
-    ? `${formatCoordinate(state.pin.lat)}, ${formatCoordinate(state.pin.lon)}${state.pin.address ? ` (${state.pin.address})` : ''}`
-    : '';
+  // Sync address input when pin changes (from map click, parser, etc.)
+  useEffect(() => {
+    if (state.pin) {
+      const display = state.pin.address
+        ? `${state.pin.address} (${formatCoordinate(state.pin.lat)}, ${formatCoordinate(state.pin.lon)})`
+        : `${formatCoordinate(state.pin.lat)}, ${formatCoordinate(state.pin.lon)}`;
+      setAddressInput(display);
+    }
+  }, [state.pin]);
+
+  async function handleGeocode() {
+    const text = addressInput.trim();
+    if (!text) return;
+    setGeocoding(true);
+    setFormError(null);
+    try {
+      const result = await api.post<ParseResponse>('/incidents/parse', { text });
+      if (result.location && 'lat' in result.location && 'lon' in result.location) {
+        dispatch({
+          type: 'SET_PIN',
+          payload: {
+            lat: result.location.lat as number,
+            lon: result.location.lon as number,
+            address: result.address_hint || text,
+          },
+        });
+      } else {
+        setFormError('Could not geocode that address. Try a street address or intersection in Macomb County.');
+      }
+    } catch {
+      setFormError('Geocoding failed. Try clicking the map instead.');
+    } finally {
+      setGeocoding(false);
+    }
+  }
 
   function validate(): FormErrors {
     const errs: FormErrors = {};
     if (!state.pin) errs.location = 'Drop a pin on the map or enter coordinates.';
     if (!material) errs.material = 'Select a material type.';
     if (!reporterName.trim()) errs.reporterName = 'Reporter name is required.';
-    if (!reporterPhone.trim()) errs.reporterPhone = 'Reporter phone is required.';
+    const phoneDigits = reporterPhone.replace(/\D/g, '');
+    if (phoneDigits.length !== 10) errs.reporterPhone = 'Enter a 10-digit phone number.';
     return errs;
   }
 
@@ -106,7 +141,7 @@ export default function ReportSpillPage() {
       if (result.quantity != null) setQuantity(String(result.quantity));
       if (result.quantity_unit) setQuantityUnit(result.quantity_unit as QuantityUnit);
       if (result.water_body) setWaterBody(result.water_body as WaterBodyType);
-      if (result.time_observed) setTimeObserved(result.time_observed.slice(0, 16)); // datetime-local format
+      setNotes(rawText.trim());
       if (result.location && 'lat' in result.location && 'lon' in result.location) {
         dispatch({
           type: 'SET_PIN',
@@ -195,6 +230,7 @@ export default function ReportSpillPage() {
     setReporterPhone('');
     setNotes('');
     setRawText('');
+    setAddressInput('');
     setErrors({});
     setFormError(null);
     setParseSuccess(false);
@@ -253,23 +289,32 @@ export default function ReportSpillPage() {
             <div className="location-row">
               <input
                 type="text"
-                placeholder="Street address, intersection, or coordinates"
-                value={locationDisplay}
-                readOnly
+                placeholder="e.g. 15 Mile Rd and Van Dyke Ave, Sterling Heights"
+                value={addressInput}
+                onChange={(e) => setAddressInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleGeocode(); } }}
               />
-              <button type="button" className="btn btn-secondary btn-sm">
-                &#9673; Click Map
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleGeocode}
+                disabled={geocoding || !addressInput.trim()}
+              >
+                {geocoding ? 'Locating...' : 'Locate'}
               </button>
             </div>
             {errors.location && <p className="form-error">{errors.location}</p>}
-            <p className="form-hint">Click the map below to drop a pin, or use the search bar on the map.</p>
+            <p className="form-hint">Type an address and press Enter, or click the map below to drop a pin.</p>
           </div>
+        </fieldset>
 
-          <MapPanel />
-          <SpillPin />
-          <ImpactBuffer />
-          <SearchWidget />
-          <JurisdictionHighlight />
+        <MapPanel />
+        <SpillPin />
+        <ImpactBuffer />
+        <SearchWidget />
+        <JurisdictionHighlight />
+
+        <fieldset disabled={submitting}>
 
           <div className="form-row">
             <div className="form-group">
@@ -365,9 +410,14 @@ export default function ReportSpillPage() {
               <label className="form-label">Reporter Phone <span className="required">*</span></label>
               <input
                 type="tel"
-                placeholder="(555) 123-4567"
+                placeholder="(586) 469-5325"
                 value={reporterPhone}
-                onChange={(e) => setReporterPhone(e.target.value)}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  if (digits.length <= 3) setReporterPhone(digits);
+                  else if (digits.length <= 6) setReporterPhone(`(${digits.slice(0, 3)}) ${digits.slice(3)}`);
+                  else setReporterPhone(`(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`);
+                }}
               />
               {errors.reporterPhone && <p className="form-error">{errors.reporterPhone}</p>}
             </div>
@@ -411,7 +461,7 @@ export default function ReportSpillPage() {
         <label className="form-label">Raw Spill Report Text</label>
         <textarea
           rows={6}
-          placeholder="Example: Received call at 14:30 regarding petroleum sheen on Red Run Drain near 12 Mile Rd and Gratiot Ave, Mt Clemens. Estimated 200 gallons of diesel fuel from overturned tanker. Material entering storm drain. DPW on scene."
+          placeholder="Example: About 150 gallons of diesel fuel spilling into Red Run Drain near 15 Mile Rd and Van Dyke Ave, Sterling Heights; oil sheen visible on water surface. Discovered about 2 hours ago. Source appears to be leaking tanker truck at adjacent lot. DPW on scene."
           value={rawText}
           onChange={(e) => { setRawText(e.target.value); setParseSuccess(false); }}
           disabled={parsing}

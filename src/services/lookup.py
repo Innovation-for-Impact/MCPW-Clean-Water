@@ -27,6 +27,7 @@ async def run_lookup(db: AsyncSession, request: LookupRequest) -> LookupResult:
         Jurisdiction(layer=j["layer"], jurisdiction_id=j["jurisdiction_id"], name=j["name"]) for j in jurisdiction_dicts
     ]
     jurisdiction_layers = list({j["layer"] for j in jurisdiction_dicts})
+    jurisdiction_ids = [j["jurisdiction_id"] for j in jurisdiction_dicts]
 
     # WS3: downstream tracing — find nearest water + trace path
     downstream_path: list[str] = []
@@ -47,6 +48,7 @@ async def run_lookup(db: AsyncSession, request: LookupRequest) -> LookupResult:
     response_contacts, regulatory_contacts = await evaluate_rules(
         jurisdiction_layers,
         db=db,
+        jurisdiction_ids=jurisdiction_ids,
         material=material_value,
         quantity_gallons=request.quantity_gallons,
     )

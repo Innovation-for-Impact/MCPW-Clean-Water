@@ -97,6 +97,7 @@ export interface IncidentSummary {
   quantity_gallons?: number | null;
   status: string;
   reporter_name: string;
+  reporter_phone?: string | null;
   time_observed: string;
   created_at: string;
 }

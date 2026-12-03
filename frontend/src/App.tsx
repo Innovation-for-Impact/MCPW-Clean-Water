@@ -9,6 +9,7 @@ import ReportSpillPage from '@/components/pages/ReportSpillPage';
 import SpillResultsPage from '@/components/pages/SpillResultsPage';
 import ContactsPage from '@/components/pages/ContactsPage';
 import IncidentsPage from '@/components/pages/IncidentsPage';
+import RulesPage from '@/components/pages/RulesPage';
 import AdminPage from '@/components/pages/AdminPage';
 import './App.css';
 
@@ -45,6 +46,7 @@ function AppContent() {
           <Route path="/results" element={<SpillResultsPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/incidents" element={<IncidentsPage />} />
+          <Route path="/rules" element={<RulesPage />} />
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </div>

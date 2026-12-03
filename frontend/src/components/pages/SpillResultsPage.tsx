@@ -4,8 +4,10 @@ import SpillPin from '@/components/SpillPin';
 import ImpactBuffer from '@/components/ImpactBuffer';
 import SearchWidget from '@/components/SearchWidget';
 import JurisdictionHighlight from '@/components/JurisdictionHighlight';
+import ContactCard from '@/components/ContactCard';
 import { useMapContext } from '@/context/MapContext';
 import { formatCoordinate } from '@/utils/coordinates';
+
 const LAYER_BADGE: Record<string, { className: string; label: string }> = {
   municipality: { className: 'badge-muni', label: 'Municipality' },
   subwatershed: { className: 'badge-ws', label: 'Subwatershed' },
@@ -104,8 +106,36 @@ export default function SpillResultsPage() {
         </div>
       </div>
 
+      {/* Required Contacts */}
+      <div className="panels">
+        <div>
+          <div className="panel-header panel-header-response">
+            <span className="panel-title panel-title-response">&#9888; Response - Act Now</span>
+            <span className="panel-count">{result.response_contacts.length} contact{result.response_contacts.length !== 1 ? 's' : ''}</span>
+          </div>
+          {result.response_contacts.map((c) => (
+            <ContactCard key={`resp-${c.agency}-${c.jurisdiction_id}`} contact={c} urgent />
+          ))}
+          {result.response_contacts.length === 0 && (
+            <p className="text-muted" style={{ padding: '16px 0' }}>No response contacts for this location.</p>
+          )}
+        </div>
+
+        <div>
+          <div className="panel-header panel-header-regulatory">
+            <span className="panel-title panel-title-regulatory">&#9432; Regulatory - Notify</span>
+            <span className="panel-count">{result.regulatory_contacts.length} contact{result.regulatory_contacts.length !== 1 ? 's' : ''}</span>
+          </div>
+          {result.regulatory_contacts.map((c) => (
+            <ContactCard key={`reg-${c.agency}-${c.jurisdiction_id}`} contact={c} />
+          ))}
+          {result.regulatory_contacts.length === 0 && (
+            <p className="text-muted" style={{ padding: '16px 0' }}>No regulatory contacts for this location.</p>
+          )}
+        </div>
+      </div>
+
       <div className="actions-bar">
-        <Link to="/contacts" className="btn btn-primary">View Required Contacts &#8594;</Link>
         <Link to="/" className="btn btn-secondary">Report Another Spill</Link>
       </div>
     </main>

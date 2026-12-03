@@ -302,6 +302,11 @@
   line-height: 1.5;
 }
 
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #B0B8C1;
+}
+
 .form-group select {
   cursor: pointer;
 }
@@ -908,6 +913,7 @@ fieldset {
 .deadline-immediate { background: #FDECEA; color: var(--danger); }
 .deadline-24h { background: #FDF6E8; color: var(--warning); }
 .deadline-30d { background: var(--sky); color: var(--accent); }
+.deadline-asneeded { background: #F0F0F0; color: var(--text-muted); }
 
 .contact-actions {
   display: flex;
@@ -1325,4 +1331,62 @@ fieldset {
     flex-direction: column;
     gap: 8px;
   }
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.modal h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--navy, #002744);
+}
+
+/* ── ACTIONS CELL ── */
+.actions-cell {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.actions-cell .btn {
+  white-space: nowrap;
+}
+
+/* ── RULES PAGE ── */
+.priority-badge {
+  display: inline-block;
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--navy, #002744);
+  color: white;
+}
+
+.citation-cell {
+  font-size: 12px;
+  color: var(--text-muted, #666);
+  max-width: 220px;
 }

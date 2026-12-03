@@ -24,11 +24,11 @@ A web application for reporting water spills in Macomb County, MI. A reporter en
 | # | Workstream | Description |
 | --- | --- | --- |
 | WS1 | Map & Geotagging UI | **Complete** — React 19 + ArcGIS Maps SDK 5.x. Map with search, click-to-pin, drag-to-adjust, geodesic impact buffer, layer toggles (5 layers from WS3 endpoints), jurisdiction highlighting, geolocation, manual coordinate entry. Auth-gated routing, login/logout with JWT. All in `frontend/`. |
-| WS2 | Incident Intake & Parsing | **Complete** — Structured form with controlled state, free-text parse & auto-fill (`POST /incidents/parse`), form validation, submit → `POST /incidents` → `POST /lookup` → results navigation, CERCLA RQ alert, buffer radius sync, reporter info fields, loading/error states. Backend: spill parser, material categories, buffer radius, unit conversion, CERCLA thresholds. |
+| WS2 | Incident Intake & Parsing | **Complete** — Structured form with geocodable address field, free-text parse & auto-fill with async geocoding (`POST /incidents/parse`, copies raw text to description), 10-digit phone validation, submit → `POST /incidents` → `POST /lookup` → results navigation, CERCLA RQ alert, buffer radius sync, reporter info fields, loading/error states. Backend: spill parser (Census + ArcGIS geocoding, intersections without street numbers), material categories, buffer radius, unit conversion, CERCLA thresholds. |
 | WS3 | Jurisdiction Layers & Spatial Query | Point/buffer → list of jurisdictions + downstream path — **64 jurisdictions + 1,917 waterways loaded, 38/38 spatial tests passing, GeoJSON endpoints live**. Drain districts + outfalls located in MCPWO SDE (pending export) |
-| WS4 | Contacts Directory & Rules Engine | Jurisdictions + material + size → contacts with deadlines — **35 rules, 35 contacts, 26 verified (21 doc + 5 web), 9 need phone calls** |
-| WS5 | Backend API & Data Model | REST API (21 endpoints), DB, JWT auth, RBAC, webhooks — **207 unit tests + 38 spatial + 9 e2e = 254 total passing** |
-| WS6 | Results UI, QA & Deployment | Response/Regulatory panels, end-to-end tests, hosting — **page scaffolds built** (SpillResultsPage, ContactsPage, IncidentsPage, AdminPage in `frontend/`). Wireframes in `wireframes/`. Needs WS2 form integration + live data wiring. |
+| WS4 | Contacts Directory & Rules Engine | Jurisdictions + material + size → contacts with deadlines — **37 rules (from protocol docs), 35 contacts, 26 verified (21 doc + 5 web), 9 need phone calls** |
+| WS5 | Backend API & Data Model | REST API (22 endpoints incl. PATCH), DB, JWT auth, RBAC, webhooks — **207 unit tests + 38 spatial + 9 e2e = 254 total passing** |
+| WS6 | Results UI, QA & Deployment | **All pages wired to live data**: SpillResults (jurisdictions + downstream + inline Response/Regulatory contact panels), Contacts (standalone directory), Incidents (filters, status lifecycle with closure reports, re-lookup from history, reporter name + phone), Rules (37 notification rules from protocol docs), Admin (stats, verification, health). Wireframes in `wireframes/`. Needs e2e test scenarios, deployment. |
 
 ## API Endpoints
 
@@ -41,10 +41,11 @@ A web application for reporting water spills in Macomb County, MI. A reporter en
 | `GET` | `/layers/jurisdictions/{layer_name}` | No | GeoJSON FeatureCollection for a layer |
 | `GET` | `/layers/waterways` | No | GeoJSON flowlines (supports `named_only`, pagination) |
 | `POST` | `/lookup` | Responder+ | Location + spill details → jurisdictions + downstream path + contacts |
-| `POST` | `/incidents/parse` | Viewer+ | Free-text spill description → structured fields |
+| `POST` | `/incidents/parse` | Viewer+ | Free-text spill description → structured fields (async geocoding) |
 | `GET` | `/incidents` | Viewer+ | List incidents (filterable by status, material, water_body, date range) |
 | `POST` | `/incidents` | Responder+ | Save incident, emit event |
-| `GET` | `/incidents/{id}` | Viewer+ | Fetch saved incident |
+| `GET` | `/incidents/{id}` | Viewer+ | Fetch saved incident (used for re-lookup from history) |
+| `PATCH` | `/incidents/{id}` | Responder+ | Update status (open → under_review → closed); closing requires closure_report |
 | `GET` | `/events` | Viewer+ | Poll incident events (dashboard, Accela) |
 | `GET` | `/contacts` | Viewer+ | List contacts (paginated) |
 | `POST` | `/contacts` | Admin | Create a contact |

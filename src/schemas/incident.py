@@ -36,6 +36,13 @@ class Incident(IncidentCreate):
     model_config = {"from_attributes": True}
 
 
+class IncidentUpdate(BaseModel):
+    """Payload for PATCH /incidents/{id}."""
+
+    status: IncidentStatus
+    closure_report: str | None = None
+
+
 class IncidentSummary(BaseModel):
     """Lightweight incident representation for list endpoints."""
 
@@ -45,6 +52,7 @@ class IncidentSummary(BaseModel):
     quantity_gallons: float | None = None
     status: str
     reporter_name: str
+    reporter_phone: str | None = None
     time_observed: datetime
     created_at: datetime
 

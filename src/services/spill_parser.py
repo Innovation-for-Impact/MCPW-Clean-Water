@@ -8,10 +8,15 @@ This is the Python equivalent of the frontend spillParser.ts.
 The frontend can call POST /incidents/parse to use this server-side.
 """
 
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 
+import httpx
+
 from src.services.units import categorize_material, convert_to_gallons
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Water body patterns
@@ -113,6 +118,89 @@ _COORD_RE = re.compile(
     r"(-?\d{1,3}\.\d{2,8})\s*[,\s]+\s*(-?\d{1,3}\.\d{2,8})",
 )
 
+# Street suffix words that confirm an address (vs. "200 gallons")
+_STREET_SUFFIXES = (
+    r"(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Blvd|Boulevard|Dr(?:ive)?|Ln|Lane|"
+    r"Ct|Court|Pl(?:ace)?|Way|Pkwy|Parkway|Hwy|Highway|Mile\b|Gratiot|Van\s+Dyke|"
+    r"Mound|Schoenherr|Garfield|Hall|Groesbeck|Harper)"
+)
+
+# Street address pattern — requires a street suffix to avoid matching "200 gallons"
+# Street name limited to 1-4 words between number and suffix.
+_STREET_PART = r"(?:\w+\.?\s+){0,3}" + _STREET_SUFFIXES
+
+_ADDRESS_RE = re.compile(
+    r"\b(\d{1,6}\s+"  # street number
+    r"(?:[NSEW]\.?\s+)?"  # optional directional
+    + _STREET_PART +  # street name (1-4 words ending in suffix)
+    r"(?:\s+(?:and|&|at)\s+"  # intersection connector
+    + _STREET_PART + r")?"  # cross street
+    r")"
+    r"(?:,\s*([A-Za-z\s.]+))?"  # optional city after comma
+    r"(?=\s*[.,;]|\s+(?:in|near|around|township|county|MI|Michigan)\b|$)",
+    re.I,
+)
+
+# Macomb County bounding box for geocode validation
+_MACOMB_BOUNDS = {"lat_min": 42.3, "lat_max": 42.9, "lon_min": -83.3, "lon_max": -82.5}
+
+
+async def _geocode_address(address: str) -> dict | None:
+    """Geocode an address using the US Census Bureau geocoder (free, no key).
+
+    Falls back to ArcGIS World Geocoder if Census returns no results.
+    Returns {"lat": float, "lon": float} or None.
+    """
+    # Append state if not present to improve accuracy
+    addr = address.strip()
+    if not re.search(r"\bMI\b|\bMichigan\b", addr, re.I):
+        addr += ", MI"
+
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        # Try US Census Bureau geocoder first
+        try:
+            resp = await client.get(
+                "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress",
+                params={"address": addr, "benchmark": "Public_AR_Current", "format": "json"},
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                matches = data.get("result", {}).get("addressMatches", [])
+                if matches:
+                    coords = matches[0]["coordinates"]
+                    lat, lon = coords["y"], coords["x"]
+                    if (_MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
+                            and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]):
+                        return {"lat": round(lat, 6), "lon": round(lon, 6)}
+        except Exception:
+            logger.debug("Census geocoder failed for '%s'", addr)
+
+        # Fallback: ArcGIS World Geocoder (free tier, no key for findAddressCandidates)
+        try:
+            resp = await client.get(
+                "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
+                params={
+                    "SingleLine": addr,
+                    "f": "json",
+                    "outFields": "Match_addr",
+                    "maxLocations": 1,
+                    "searchExtent": "-83.3,42.3,-82.5,42.9",  # Macomb County bbox
+                },
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if candidates and candidates[0].get("score", 0) >= 80:
+                    loc = candidates[0]["location"]
+                    lat, lon = loc["y"], loc["x"]
+                    if (_MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
+                            and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]):
+                        return {"lat": round(lat, 6), "lon": round(lon, 6)}
+        except Exception:
+            logger.debug("ArcGIS geocoder failed for '%s'", addr)
+
+    return None
+
 # ---------------------------------------------------------------------------
 # Material detail extraction — specific substance name
 # ---------------------------------------------------------------------------
@@ -158,7 +246,7 @@ _DETAIL_RE = re.compile(
 )
 
 
-def parse_spill_text(text: str) -> dict:
+async def parse_spill_text(text: str) -> dict:
     """Parse a free-text spill description into structured fields.
 
     Returns a dict with whatever fields could be extracted. Keys match
@@ -199,7 +287,7 @@ def parse_spill_text(text: str) -> dict:
             pass
 
     # --- Location ---
-    # Check for coordinates first
+    # Check for explicit coordinates first
     coord_match = _COORD_RE.search(text)
     if coord_match:
         val1 = float(coord_match.group(1))
@@ -216,12 +304,48 @@ def parse_spill_text(text: str) -> dict:
     if place_match:
         result["address_hint"] = place_match.group(1)
 
+    # If no coordinates found, try to geocode a street address from the text
+    if "location" not in result:
+        address = _extract_address(text, result.get("address_hint"))
+        if address:
+            geocoded = await _geocode_address(address)
+            if geocoded:
+                result["location"] = geocoded
+                result["address_hint"] = address
+
     # --- Time ---
     time_result = _parse_time(text)
     if time_result:
         result["time_observed"] = time_result.isoformat()
 
     return result
+
+
+def _extract_address(text: str, city_hint: str | None = None) -> str | None:
+    """Try to extract a geocodable address string from the text."""
+    # Try the street address regex
+    addr_match = _ADDRESS_RE.search(text)
+    if addr_match:
+        street = addr_match.group(1).strip()
+        city = addr_match.group(2)
+        if city:
+            return f"{street}, {city.strip()}"
+        if city_hint:
+            return f"{street}, {city_hint}"
+        return street
+
+    # Fallback: if we have a "near [street] and [street]" pattern
+    intersection = re.search(
+        r"\bnear\s+((?:\d+\s+)?\w[\w\s.]*?)\s+(?:and|&|at)\s+(\w[\w\s.]*?)(?:\s*[,.]|\s+in\b|\s+near\b|$)",
+        text, re.I,
+    )
+    if intersection:
+        street = f"{intersection.group(1).strip()} and {intersection.group(2).strip()}"
+        if city_hint:
+            return f"{street}, {city_hint}"
+        return street
+
+    return None
 
 
 def _parse_time(text: str) -> datetime | None:
