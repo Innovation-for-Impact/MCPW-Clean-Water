@@ -181,6 +181,18 @@ async def update_incident_status(
     if not incident:
         raise HTTPException(status_code=404, detail="Incident not found")
 
+    valid_transitions: dict[str, set[str]] = {
+        "open": {"under_review", "closed"},
+        "under_review": {"closed"},
+        "closed": set(),
+    }
+    allowed = valid_transitions.get(incident.status, set())
+    if body.status.value not in allowed:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Cannot transition from '{incident.status}' to '{body.status.value}'.",
+        )
+
     if body.status == IncidentStatus.closed and not body.closure_report:
         raise HTTPException(status_code=422, detail="A closure report is required to close an incident.")
 

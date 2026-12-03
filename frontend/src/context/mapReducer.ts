@@ -7,9 +7,6 @@ export const initialState: MapState = {
   bufferRadiusM: DEFAULT_BUFFER_M,
   lookupResult: null,
   activeOverlays: new Set(['municipality']),
-  isAuthenticated: false,
-  token: null,
-  userRole: null,
 };
 
 export function mapReducer(state: MapState, action: MapAction): MapState {
@@ -41,21 +38,6 @@ export function mapReducer(state: MapState, action: MapAction): MapState {
       }
       return { ...state, activeOverlays: next };
     }
-    case 'SET_AUTH':
-      return {
-        ...state,
-        isAuthenticated: true,
-        token: action.payload.token,
-        userRole: action.payload.role,
-      };
-    case 'LOGOUT':
-      localStorage.removeItem('token');
-      return {
-        ...state,
-        isAuthenticated: false,
-        token: null,
-        userRole: null,
-      };
     default:
       return state;
   }

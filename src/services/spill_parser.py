@@ -172,8 +172,8 @@ async def _geocode_address(address: str) -> dict | None:
                     if (_MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
                             and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]):
                         return {"lat": round(lat, 6), "lon": round(lon, 6)}
-        except Exception:
-            logger.debug("Census geocoder failed for '%s'", addr)
+        except (httpx.HTTPError, KeyError, IndexError, ValueError):
+            logger.warning("Census geocoder failed for '%s'", addr)
 
         # Fallback: ArcGIS World Geocoder (free tier, no key for findAddressCandidates)
         try:
@@ -196,8 +196,8 @@ async def _geocode_address(address: str) -> dict | None:
                     if (_MACOMB_BOUNDS["lat_min"] <= lat <= _MACOMB_BOUNDS["lat_max"]
                             and _MACOMB_BOUNDS["lon_min"] <= lon <= _MACOMB_BOUNDS["lon_max"]):
                         return {"lat": round(lat, 6), "lon": round(lon, 6)}
-        except Exception:
-            logger.debug("ArcGIS geocoder failed for '%s'", addr)
+        except (httpx.HTTPError, KeyError, IndexError, ValueError):
+            logger.warning("ArcGIS geocoder failed for '%s'", addr)
 
     return None
 

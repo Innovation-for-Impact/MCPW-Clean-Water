@@ -1,5 +1,5 @@
 // Auto-generated from OpenAPI schema — do not edit manually.
-// Generated from openapi.json (29 schemas)
+// Generated from openapi.json (30 schemas)
 
 export interface Contact {
   agency: string;
@@ -100,6 +100,11 @@ export interface IncidentSummary {
   reporter_phone?: string | null;
   time_observed: string;
   created_at: string;
+}
+
+export interface IncidentUpdate {
+  status: IncidentStatus;
+  closure_report?: string | null;
 }
 
 export interface Jurisdiction {

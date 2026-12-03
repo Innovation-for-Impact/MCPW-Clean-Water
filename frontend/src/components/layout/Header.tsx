@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { useMapContext } from '@/context/MapContext';
+import { useAuthContext } from '@/context/AuthContext';
 
 export default function Header() {
-  const { state, dispatch } = useMapContext();
+  const { authState, authDispatch } = useAuthContext();
 
   return (
     <header className="header">
@@ -13,8 +13,8 @@ export default function Header() {
           <span>Spill Response System</span>
         </div>
       </Link>
-      {state.userRole && (
-        <span className="user-badge">{state.userRole.toUpperCase()}</span>
+      {authState.userRole && (
+        <span className="user-badge">{authState.userRole.toUpperCase()}</span>
       )}
       <nav className="header-nav">
         <Link to="/admin">Dashboard</Link>
@@ -22,7 +22,7 @@ export default function Header() {
         <button
           type="button"
           className="header-nav-link"
-          onClick={() => dispatch({ type: 'LOGOUT' })}
+          onClick={() => authDispatch({ type: 'LOGOUT' })}
         >
           Sign Out
         </button>

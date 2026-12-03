@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { login } from '@/services/auth';
-import { useMapContext } from '@/context/MapContext';
+import { useAuthContext } from '@/context/AuthContext';
 
 export default function LoginForm() {
-  const { dispatch } = useMapContext();
+  const { authDispatch } = useAuthContext();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +16,7 @@ export default function LoginForm() {
 
     try {
       const { token, role } = await login(username, password);
-      dispatch({ type: 'SET_AUTH', payload: { token, role } });
+      authDispatch({ type: 'SET_AUTH', payload: { token, role } });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Login failed';
       if (msg.includes('401')) {

@@ -8,6 +8,7 @@ called independently of the lookup/rules engine.
 
 from geoalchemy2.functions import ST_Distance, ST_DWithin, ST_MakePoint, ST_SetSRID
 from sqlalchemy import select, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.jurisdiction import Jurisdiction as JurisdictionModel
@@ -103,7 +104,7 @@ async def trace_downstream(nhd_comid: int, *, db: AsyncSession, max_hops: int = 
             }
             for row in rows
         ]
-    except Exception:
+    except OperationalError:
         # Fallback for SQLite (no recursive CTE on waterways table in test mode)
         path = []
         current_comid = nhd_comid

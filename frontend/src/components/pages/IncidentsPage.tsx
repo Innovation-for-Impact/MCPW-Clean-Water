@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMapContext } from '@/context/MapContext';
+import { useAuthContext } from '@/context/AuthContext';
 import { api } from '@/services/api';
 import type { Incident, IncidentSummary, LookupResult, MaterialType, IncidentStatus } from '../../../../shared/api-types';
 
@@ -40,9 +41,10 @@ function formatDate(iso: string): string {
 }
 
 export default function IncidentsPage() {
-  const { state, dispatch } = useMapContext();
+  const { dispatch } = useMapContext();
+  const { authState } = useAuthContext();
   const navigate = useNavigate();
-  const canEdit = state.userRole === 'responder' || state.userRole === 'admin';
+  const canEdit = authState.userRole === 'responder' || authState.userRole === 'admin';
 
   const [incidents, setIncidents] = useState<IncidentSummary[]>([]);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,6 @@
 import logging
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.schemas.jurisdiction import Jurisdiction
@@ -40,7 +41,7 @@ async def run_lookup(db: AsyncSession, request: LookupRequest) -> LookupResult:
                 if w["name"] and w["name"] not in seen:
                     seen.add(w["name"])
                     downstream_path.append(w["name"])
-    except Exception:
+    except SQLAlchemyError:
         log.exception("Downstream tracing failed, returning empty path")
 
     # WS4: rules engine — find contacts based on jurisdictions + material + size

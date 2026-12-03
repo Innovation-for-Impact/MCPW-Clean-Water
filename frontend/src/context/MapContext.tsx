@@ -3,29 +3,6 @@ import type MapView from '@arcgis/core/views/MapView';
 import type { MapState, MapAction } from './types';
 import { mapReducer, initialState } from './mapReducer';
 
-function getInitialState(): MapState {
-  const token = localStorage.getItem('token');
-  if (!token) return initialState;
-
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const exp = payload.exp * 1000;
-    if (Date.now() >= exp) {
-      localStorage.removeItem('token');
-      return initialState;
-    }
-    return {
-      ...initialState,
-      isAuthenticated: true,
-      token,
-      userRole: payload.role ?? null,
-    };
-  } catch {
-    localStorage.removeItem('token');
-    return initialState;
-  }
-}
-
 interface MapContextValue {
   state: MapState;
   dispatch: React.Dispatch<MapAction>;
@@ -37,7 +14,7 @@ interface MapContextValue {
 const MapContext = createContext<MapContextValue | null>(null);
 
 export function MapProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(mapReducer, undefined, getInitialState);
+  const [state, dispatch] = useReducer(mapReducer, initialState);
   const mapViewRef = useRef<MapView | null>(null);
   const [mapReady, setMapReadyState] = useState(false);
 

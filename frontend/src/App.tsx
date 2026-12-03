@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { useMapContext } from '@/context/MapContext';
+import { useAuthContext } from '@/context/AuthContext';
 import LoginForm from '@/components/LoginForm';
 import Header from '@/components/layout/Header';
 import Sidebar from '@/components/layout/Sidebar';
@@ -30,9 +30,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 }
 
 function AppContent() {
-  const { state } = useMapContext();
+  const { authState } = useAuthContext();
 
-  if (!state.isAuthenticated) {
+  if (!authState.isAuthenticated) {
     return <LoginForm />;
   }
 
