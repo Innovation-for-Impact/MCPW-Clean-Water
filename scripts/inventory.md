@@ -1,6 +1,6 @@
 # WS3 — Data Source Inventory
 
-Last updated: 2026-10-25 (URLs verified against macomb_gis_data_sources.xlsx; HTTP checks 2026-10-22 — 12/13 return 200)
+Last updated: 2026-12-01 (MCPWO .aprx analysis revealed enterprise SDE data sources; contact verification web-checked)
 
 ## Layer Inventory
 
@@ -11,8 +11,13 @@ Last updated: 2026-10-25 (URLs verified against macomb_gis_data_sources.xlsx; HT
 | 3 | Lake St. Clair shoreline | State of Michigan (DTMB/CSS) | Polygon layer | [REST](https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/13) | NAD83 | State of Michigan | **Corrected** — original great-lakes-shoreline slug was wrong |
 | 4 | Clinton River subwatersheds (HUC-12) | USGS WBD | GeoJSON via REST | [REST query](https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?where=HUC12+LIKE+%2704090003%25%27&outFields=*&f=geojson) | NAD83 | USGS | **Loaded** — 21 subwatersheds clipped to county, automated via `download_layers.py` |
 | 5 | Water bodies + stream flowlines | USGS NHDPlus HR | FileGDB | [S3 direct](https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/NHDPlusHR/VPU/Current/GDB/NHDPLUS_H_0409_HU4_GDB.zip) | NAD83 | USGS | **Loaded** — 1,917 flowlines clipped to county, 1,889 with downstream links, automated via `download_layers.py` + `load_waterways.py` |
-| 6 | County drain districts | Macomb County Public Works | TBD (vector data unconfirmed) | [Drain maps (PDF/interactive)](https://macombgov.org/departments/public-works/public-works-resources/macomb-county-drain-maps) / Contact: public.works@macombgov.org, 586-469-5325 | TBD | Macomb County | **Pending** — vector data not publicly available; formal data request required |
-| 7 | Storm sewer outfalls | Macomb County Public Works | TBD | Contact: public.works@macombgov.org, 586-469-5325 | TBD | Macomb County | **Pending request** |
+| 6 | County drain districts | MCPWO Enterprise SDE | SQL Server SDE (DistrictBoundary polygons) | `gisdata.macomb.county/drains` → `Drains.OWNER.DistrictBoundary` (fields: DrainID, DrainName, DrainYear, Type) | TBD (likely NAD83) | Macomb County | **Located** — data confirmed in MCPWO .aprx; need export from GIS team (gis.questions@macombgov.org / 586-469-5285) |
+| 7 | Storm sewer outfalls | MCPWO Enterprise SDE | SQL Server SDE (Outfall points) | `gisdata.macomb.county/drains` → `Drains.OWNER.Outfall` (fields: PWO_ID, Drain_Name, DrainID, InvElev, LocDesc, GPS_X/Y/Z) | TBD (likely NAD83) | Macomb County | **Located** — data confirmed in MCPWO .aprx; same export request as drain districts |
+| 7a | Storm infrastructure (catch basins, enclosed pipes, inlets/outlets, open channels) | MCPWO Enterprise SDE | SQL Server SDE | `gisdata.macomb.county/drains` → `Drains.OWNER.CatchBasin`, `EnclosedGravity`, `Inlet_Outlet`, `OpenChannel` + 20 more layers | TBD | Macomb County | **Located** — 30 total layers in drains database |
+| 7b | Sanitary sewer system | MCPWO Enterprise SDE | SQL Server SDE | `gisdata.macomb.county/sewers` → `Sewer_Pipe`, `Manholes_AsBuilts`, `Pump_Station`, `Meter_Districts`, `Flow_Meters`, `Rain_Gauges` + 15 more | TBD | Macomb County | **Located** — 21 layers in sewers database |
+| 7c | County hydrography | MCPWO Enterprise SDE | SQL Server SDE | `gisdata.macomb.county/publish` → `Publish.OWNER.Hydrography_Polylines` (rivers/drains/ditches), `Publish.OWNER.Hydrography_Polygons` (lakes/ponds), `Publish.OWNER.LakeStClair_Polygon` | TBD | Macomb County | **Located** — may supplement/improve NHDPlus coverage for local drains |
+| 7d | FEMA flood zones | MCPWO Enterprise SDE | SQL Server SDE | `gisdata.macomb.county/Publish` → `Publish.OWNER.DFIRM_FLOOD_HAZ_POLYGON` | TBD | Macomb County / FEMA | **Located** — potential enrichment layer for spill risk assessment |
+| 7e | Municipal utility data (community-contributed) | Various municipalities via MCPWO | Shapefiles / File GDB | On MCPWO internal drives (`H:\ARC GIS\...`): Warren (storm+sanitary), Clinton Twp (sewer 2020), Macomb Twp (sanitary+water 2023), Sterling Heights (sanitary), Shelby Twp (sanitary), Eastpointe (full utility), Chesterfield (sewers), Roseville (sewers) | Various | Municipalities | **Located** — in .aprx file paths; need copies from MCPWO |
 | 8 | USCG/EPA response zone line | USCG / EPA | TBD | TBD | TBD | Federal | **Unknown** |
 | 9 | EGLE environmental data (intakes, NPDES, Part 201) | Michigan EGLE | REST service | [EGLE Hub](https://gis-egle.hub.arcgis.com/) / [RRD REST](https://gisagoegle.state.mi.us/arcgis/rest/services/EGLE/RRDOpenData/MapServer) | TBD | EGLE | **Verified** — Hub returns 200; RRD REST drops automated connections (works in browser); intake/NPDES layers not individually confirmed yet |
 
@@ -51,10 +56,26 @@ Last updated: 2026-10-25 (URLs verified against macomb_gis_data_sources.xlsx; HT
 
 ## Data Gaps
 
-- **County drain districts**: Not publicly available. Macomb County GIS portal (`gis.macombgov.org`) blocks all automated access — no REST endpoints found. Requires formal data request to Public Works.
-- **Storm sewer outfalls**: Not publicly available. Requires data-sharing request to Macomb County Public Works.
+- **County drain districts / outfalls / storm infrastructure**: Data EXISTS in MCPWO enterprise SDE (`gisdata.macomb.county`), confirmed via `.aprx` analysis (2026-12-01). Server is on county internal network — need GIS team to export. Contact: gis.questions@macombgov.org / 586-469-5285. We now know the exact dataset names, field schemas, and database structure to request.
 - **USCG/EPA response zone line**: Source and availability TBD. May need to digitize from published charts.
 - **Public water supply intakes**: Available via EGLE hub but individual layer URL not yet confirmed. GLWA Lake St. Clair intake approximated from known location and flagged in waterways table.
+
+## MCPWO Enterprise SDE (discovered 2026-12-01)
+
+Source: `MCPWO Official GIS Map - Updated (Pro) (4).aprx` — ArcGIS Pro project file.
+
+- **Server**: `gisdata.macomb.county` (SQL Server via ArcSDE)
+- **Access**: Read-only `viewer` user; county internal network only
+- **Databases**: `drains` (30 layers), `sewers` (21 layers), `publish` (13+ layers), `parcel`, `raster`
+- **Key datasets for this project**:
+  - `Drains.OWNER.DistrictBoundary` — drain district polygons (DrainID, DrainName, DrainYear, Type)
+  - `Drains.OWNER.Outfall` — outfall points (PWO_ID, Drain_Name, DrainID, coordinates, elevation)
+  - `Drains.OWNER.CatchBasin` — catch basins with inspection history
+  - `Drains.OWNER.EnclosedGravity` — enclosed storm pipes (material, dimensions, slope)
+  - `Drains.OWNER.OpenChannel` — open drain channels
+  - `Publish.OWNER.Hydrography_Polylines` — county hydrography (potential NHD supplement)
+  - `Publish.OWNER.LakeStClair_Polygon` — Lake St. Clair boundary (fixes NHD gap)
+  - `Publish.OWNER.DFIRM_FLOOD_HAZ_POLYGON` — FEMA flood zones
 
 ## Refresh Procedure
 

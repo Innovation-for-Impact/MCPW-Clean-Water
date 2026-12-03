@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In - Macomb County Spill Response</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #002744;
+    --primary: #003366;
+    --accent: #0059B3;
+    --page-bg: #EAEFF4;
+    --white: #FFFFFF;
+    --text: #1A2B3C;
+    --text-muted: #5A6B7C;
+    --border: #C8D3DE;
+    --border-light: #DFE6ED;
+    --radius: 3px;
+    --font: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--page-bg);
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    background: var(--navy);
+    border-bottom: 3px solid var(--accent);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 72px;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-family: var(--font);
+    font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: #fff; line-height: 1.1;
+  }
+  .logo-text span { font-size: 0.78rem; color: rgba(255,255,255,0.7); font-weight: 400; }
+
+  .login-container {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 20px 40px;
+  }
+
+  .login-form-wrap {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .login-form-wrap h2 {
+    font-family: var(--font);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .login-form-wrap .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  input[type="text"],
+  input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 11px;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-login:hover {
+    background: #004A99;
+  }
+
+  .login-notice {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.55);
+    padding: 20px 32px;
+    font-size: 0.75rem;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
+  .footer a:hover { color: #fff; }
+
+  @media (max-width: 500px) {
+    .login-container { padding: 40px 16px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="header-logo">
+    <img src="county-seal.png" alt="Macomb County Seal" class="logo-mark">
+    <div class="logo-text">
+      <h1>Macomb County</h1>
+      <span>Spill Response System</span>
+    </div>
+  </a>
+</header>
+
+<div class="login-container">
+  <div class="login-form-wrap">
+    <h2>Sign in</h2>
+    <p class="subtitle">Spill Response System</p>
+
+    <form>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-login">Sign in</button>
+    </form>
+
+    <p class="login-notice">
+      Authorized personnel only. Access is logged and monitored.<br>
+      Contact your administrator if you need an account.
+    </p>
+  </div>
+</div>
+
+<footer class="footer">
+  Macomb County Public Works &middot; 21777 Dunham Road, Clinton Township, MI 48036<br>
+  (586) 469-5325 &nbsp;|&nbsp;
+  <a href="#">macombgov.org</a> &nbsp;|&nbsp;
+  <a href="#">Elected Officials</a> &nbsp;|&nbsp;
+  <a href="#">Career Opportunities</a> &nbsp;|&nbsp;
+  <a href="#">Contact Us</a> &nbsp;|&nbsp;
+  <a href="#">Privacy Policy</a> &nbsp;|&nbsp;
+  <a href="#">Accessibility</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report a Spill - Macomb County Spill Response</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #002744;
+    --primary: #003366;
+    --accent: #0059B3;
+    --accent-light: #3D8BD4;
+    --sky: #E8F0FE;
+    --ice: #F4F7FB;
+    --page-bg: #EAEFF4;
+    --white: #FFFFFF;
+    --text: #1A2B3C;
+    --text-muted: #5A6B7C;
+    --border: #C8D3DE;
+    --border-light: #DFE6ED;
+    --success: #1A7A3A;
+    --warning: #B8860B;
+    --danger: #B33A2A;
+    --radius: 3px;
+    --font: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    background: var(--navy);
+    border-bottom: 3px solid var(--accent);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 72px;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: #fff; flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-family: var(--font); font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #fff; line-height: 1.1;
+  }
+  .logo-text span { font-size: 0.78rem; color: rgba(255,255,255,0.7); font-weight: 400; }
+  .header-nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .header-nav a {
+    color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    padding: 8px 14px; transition: color 0.15s;
+  }
+  .header-nav a:hover { color: #fff; }
+  .user-badge { color: var(--accent-light); font-size: 0.75rem; font-weight: 700; margin-left: 8px; letter-spacing: 0.03em; }
+
+  .layout { display: flex; flex: 1; width: 100%; }
+
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--white);
+    border-right: 1px solid var(--border-light); padding: 24px 0;
+  }
+  .sidebar-section { padding: 0 16px; margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); padding: 0 12px; margin-bottom: 6px;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; color: var(--text); text-decoration: none;
+    font-size: 0.88rem; font-weight: 500; border-radius: var(--radius);
+    border-left: 3px solid transparent; margin: 1px 0; transition: all 0.12s;
+  }
+  .sidebar a:hover { background: var(--ice); color: var(--accent); }
+  .sidebar a.active { background: var(--sky); color: var(--accent); font-weight: 700; border-left-color: var(--accent); }
+  .sidebar-icon { width: 18px; text-align: center; font-size: 0.85rem; opacity: 0.6; }
+  .sidebar a.active .sidebar-icon { opacity: 1; }
+  .sidebar-divider { height: 1px; background: var(--border-light); margin: 16px 16px; }
+
+  .main { flex: 1; padding: 24px 32px 48px; min-width: 0; background: var(--white); }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb .sep { color: var(--border); }
+
+  .page-title {
+    font-family: var(--font-display); font-size: 1.65rem;
+    color: var(--navy); font-weight: 700; margin-bottom: 4px; line-height: 1.2;
+  }
+  .page-subtitle {
+    font-size: 0.92rem; color: var(--text-muted); margin-bottom: 28px; line-height: 1.5;
+  }
+
+  /* ── SECTION DIVIDERS ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; margin-bottom: 20px;
+    border-bottom: 2px solid var(--border-light);
+  }
+  .section-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); }
+  .section-badge {
+    font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group { margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-label {
+    display: block; font-size: 0.82rem; font-weight: 700; color: var(--text);
+    margin-bottom: 6px; letter-spacing: 0.02em;
+  }
+  .form-label .required { color: var(--danger); margin-left: 2px; }
+  .form-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 12px; font-family: var(--font); font-size: 0.9rem;
+    color: var(--text); border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--white); outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+  select { cursor: pointer; }
+
+  .input-group { display: flex; }
+  .input-group input { border-top-right-radius: 0; border-bottom-right-radius: 0; flex: 1; }
+  .input-group select {
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+    border-left: none; width: 100px; flex-shrink: 0;
+  }
+  .location-row { display: flex; gap: 10px; }
+  .location-row input { flex: 1; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 22px; font-family: var(--font); font-size: 0.88rem; font-weight: 700;
+    border: none; border-radius: var(--radius); cursor: pointer; transition: all 0.15s;
+    text-decoration: none; letter-spacing: 0.02em;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #004A99; }
+  .btn-secondary { background: var(--white); color: var(--accent); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--sky); }
+  .btn-lg { padding: 13px 32px; font-size: 0.95rem; }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+  .section-divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 32px 0; color: var(--text-muted); font-size: 0.82rem; font-weight: 600;
+  }
+  .section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border-light);
+  }
+
+  .callout {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; font-size: 0.84rem; line-height: 1.5;
+    color: var(--text-muted); margin-bottom: 16px;
+  }
+  .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .form-actions { display: flex; gap: 12px; align-items: center; padding-top: 8px; }
+
+  .footer {
+    background: var(--navy); color: rgba(255,255,255,0.65);
+    padding: 28px 32px; font-size: 0.78rem; line-height: 1.6; margin-top: auto;
+  }
+  .footer-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 32px;
+  }
+  .footer strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+  .footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+  .footer a:hover { color: #fff; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .form-row { grid-template-columns: 1fr; }
+    .header { padding: 0 16px; }
+    .footer-inner { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="header-logo">
+    <img src="county-seal.png" alt="Macomb County Seal" class="logo-mark">
+    <div class="logo-text">
+      <h1>Macomb County</h1>
+      <span>Spill Response System</span>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Help</a>
+    <span class="user-badge">RESPONDER</span>
+  </nav>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Response</div>
+      <a href="#" class="active"><span class="sidebar-icon">&#9888;</span> Report Spill</a>
+      <a href="#"><span class="sidebar-icon">&#9776;</span> View Incidents</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Directory</div>
+      <a href="#"><span class="sidebar-icon">&#9742;</span> Contacts</a>
+      <a href="#"><span class="sidebar-icon">&#9881;</span> Rules</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <a href="#"><span class="sidebar-icon">&#9879;</span> Admin</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">County</div>
+      <a href="#">Elected Officials</a>
+      <a href="#">Career Opportunities</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="#">Home</a> <span class="sep">/</span>
+      <a href="#">Public Works</a> <span class="sep">/</span>
+      <a href="#">Spill Response</a> <span class="sep">/</span>
+      <span>Report</span>
+    </div>
+
+    <h2 class="page-title">Report a Spill</h2>
+    <p class="page-subtitle">Enter spill details below. Required fields are marked with an asterisk. The system will identify affected jurisdictions and required contacts.</p>
+
+    <div class="section-header">
+      <span class="section-title">Spill Details</span>
+      <span class="section-badge">Required</span>
+    </div>
+
+    <form>
+      <div class="form-group">
+        <label class="form-label">Location <span class="required">*</span></label>
+        <div class="location-row">
+          <input type="text" placeholder="Street address, intersection, or coordinates">
+          <button type="button" class="btn btn-secondary btn-sm">&#9673; Click Map</button>
+        </div>
+        <p class="form-hint">Enter an address or click the map button to drop a pin.</p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Material <span class="required">*</span></label>
+          <select>
+            <option value="">Select material type...</option>
+            <option>Petroleum / Oil</option>
+            <option>Chemical / Industrial</option>
+            <option>Sewage / Wastewater</option>
+            <option>Agricultural Runoff</option>
+            <option>Unknown</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimated Quantity</label>
+          <div class="input-group">
+            <input type="number" placeholder="Amount">
+            <select>
+              <option>gal</option>
+              <option>bbl</option>
+              <option>L</option>
+              <option>lb</option>
+            </select>
+          </div>
+          <p class="form-hint">Best estimate - used for buffer radius and federal reporting threshold.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea placeholder="Additional details: when it was discovered, source, flow direction, weather conditions, responders on scene..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">Submit Spill Report &#8594;</button>
+        <button type="reset" class="btn btn-secondary">Clear Form</button>
+      </div>
+    </form>
+
+    <div class="section-divider">OR - PASTE A FULL REPORT</div>
+
+    <div class="section-header">
+      <span class="section-title">Auto-Fill from Text</span>
+      <span class="section-badge">Optional</span>
+    </div>
+
+    <div class="callout">
+      <span class="callout-icon">&#9432;</span>
+      <span>Paste a free-text spill report or dispatch notes below. The parser will extract location, material, quantity, and other fields automatically. You can review and edit before submitting.</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Raw Spill Report Text</label>
+      <textarea rows="6" placeholder="Example: Received call at 14:30 regarding petroleum sheen on Red Run Drain near 12 Mile Rd and Gratiot Ave, Mt Clemens. Estimated 200 gallons of diesel fuel from overturned tanker. Material entering storm drain. DPW on scene."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary">&#9881; Parse &amp; Auto-Fill Fields</button>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <strong>Macomb County Public Works</strong><br>
+      21777 Dunham Road, Clinton Township, MI 48036<br>
+      Phone: (586) 469-5325 &nbsp;|&nbsp; GIS: (586) 469-5285
+    </div>
+    <div>
+      <a href="#">Privacy Policy</a> &nbsp;|&nbsp;
+      <a href="#">Accessibility</a> &nbsp;|&nbsp;
+      <a href="#">macombgov.org</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

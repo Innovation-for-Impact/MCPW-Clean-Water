@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacts - Macomb County Spill Response</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #002744;
+    --primary: #003366;
+    --accent: #0059B3;
+    --accent-light: #3D8BD4;
+    --sky: #E8F0FE;
+    --ice: #F4F7FB;
+    --white: #FFFFFF;
+    --text: #1A2B3C;
+    --text-muted: #5A6B7C;
+    --border: #C8D3DE;
+    --border-light: #DFE6ED;
+    --success: #1A7A3A;
+    --warning: #B8860B;
+    --danger: #B33A2A;
+    --response: #A83A1E;
+    --regulatory: #1A5A8A;
+    --radius: 3px;
+    --font: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font); color: var(--text); background: var(--white);
+    line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  .header {
+    background: var(--navy); border-bottom: 3px solid var(--accent);
+    padding: 0 24px; display: flex; align-items: center; gap: 20px; height: 72px;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: #fff; flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-family: var(--font); font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #fff; line-height: 1.1;
+  }
+  .logo-text span { font-size: 0.78rem; color: rgba(255,255,255,0.7); }
+  .header-nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .header-nav a {
+    color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    padding: 8px 14px; transition: color 0.15s;
+  }
+  .header-nav a:hover { color: #fff; }
+  .user-badge { color: var(--accent-light); font-size: 0.75rem; font-weight: 700; margin-left: 8px; }
+
+  .layout { display: flex; flex: 1; width: 100%; }
+
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--white);
+    border-right: 1px solid var(--border-light); padding: 24px 0;
+  }
+  .sidebar-section { padding: 0 16px; margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); padding: 0 12px; margin-bottom: 6px;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; color: var(--text); text-decoration: none;
+    font-size: 0.88rem; font-weight: 500; border-radius: var(--radius);
+    border-left: 3px solid transparent; margin: 1px 0; transition: all 0.12s;
+  }
+  .sidebar a:hover { background: var(--ice); color: var(--accent); }
+  .sidebar a.active { background: var(--sky); color: var(--accent); font-weight: 700; border-left-color: var(--accent); }
+  .sidebar-icon { width: 18px; text-align: center; font-size: 0.85rem; opacity: 0.6; }
+  .sidebar a.active .sidebar-icon { opacity: 1; }
+  .sidebar-divider { height: 1px; background: var(--border-light); margin: 16px 16px; }
+
+  .main { flex: 1; padding: 24px 32px 48px; min-width: 0; background: var(--white); }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb .sep { color: var(--border); }
+
+  .page-title {
+    font-family: var(--font-display); font-size: 1.65rem;
+    color: var(--navy); font-weight: 700; margin-bottom: 4px;
+  }
+  .page-subtitle { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px; }
+
+  /* ── INCIDENT SUMMARY BAR ── */
+  .incident-bar {
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    padding-bottom: 16px; margin-bottom: 24px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .incident-detail { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+  .incident-detail-label { color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .incident-detail-value { font-weight: 700; color: var(--navy); }
+
+  /* ── PANELS ── */
+  .panels {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 32px; margin-bottom: 24px;
+  }
+
+  .panel-header {
+    padding-bottom: 10px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-header-response { border-bottom: 2px solid var(--response); }
+  .panel-header-regulatory { border-bottom: 2px solid var(--regulatory); }
+
+  .panel-title {
+    font-size: 0.9rem; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .panel-title-response { color: var(--response); }
+  .panel-title-regulatory { color: var(--regulatory); }
+  .panel-count { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+
+  /* ── CONTACT ROWS ── */
+  .contact-row {
+    padding: 14px 0;
+    border-left: 3px solid transparent;
+    padding-left: 12px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .contact-row:last-child { border-bottom: none; }
+
+  .contact-row-response { border-left-color: var(--response); }
+  .contact-row-regulatory-urgent { border-left-color: var(--warning); }
+  .contact-row-regulatory { border-left-color: var(--accent-light); }
+
+  .contact-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .contact-name { font-size: 0.95rem; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .contact-org { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .contact-title { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+
+  .deadline-badge {
+    font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 2px;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; flex-shrink: 0;
+  }
+  .deadline-immediate { background: #FDECEA; color: var(--danger); }
+  .deadline-24h { background: #FDF6E8; color: var(--warning); }
+  .deadline-30d { background: var(--sky); color: var(--accent); }
+
+  .contact-actions { display: flex; gap: 12px; }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.82rem; font-weight: 600; text-decoration: none;
+    transition: color 0.12s;
+  }
+  .contact-link-phone { color: var(--success); }
+  .contact-link-phone:hover { color: #15612E; }
+  .contact-link-email { color: var(--accent); }
+  .contact-link-email:hover { color: #004A99; }
+  .contact-link-icon { font-size: 0.9rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; font-family: var(--font); font-size: 0.88rem; font-weight: 700;
+    border: none; border-radius: var(--radius); cursor: pointer;
+    transition: all 0.15s; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #004A99; }
+  .btn-secondary { background: var(--white); color: var(--accent); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--sky); }
+  .actions-bar { display: flex; gap: 12px; align-items: center; }
+
+  .footer {
+    background: var(--navy); color: rgba(255,255,255,0.65);
+    padding: 28px 32px; font-size: 0.78rem; margin-top: auto;
+  }
+  .footer-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; justify-content: space-between; gap: 32px;
+  }
+  .footer strong { color: rgba(255,255,255,0.85); }
+  .footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+  .footer a:hover { color: #fff; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .panels { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="header-logo">
+    <img src="county-seal.png" alt="Macomb County Seal" class="logo-mark">
+    <div class="logo-text">
+      <h1>Macomb County</h1>
+      <span>Spill Response System</span>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Help</a>
+    <span class="user-badge">RESPONDER</span>
+  </nav>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Response</div>
+      <a href="#" class="active"><span class="sidebar-icon">&#9888;</span> Report Spill</a>
+      <a href="#"><span class="sidebar-icon">&#9776;</span> View Incidents</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Directory</div>
+      <a href="#"><span class="sidebar-icon">&#9742;</span> Contacts</a>
+      <a href="#"><span class="sidebar-icon">&#9881;</span> Rules</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <a href="#"><span class="sidebar-icon">&#9879;</span> Admin</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">County</div>
+      <a href="#">Elected Officials</a>
+      <a href="#">Career Opportunities</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="#">Home</a> <span class="sep">/</span>
+      <a href="#">Spill Response</a> <span class="sep">/</span>
+      <a href="#">Report</a> <span class="sep">/</span>
+      <a href="#">Results</a> <span class="sep">/</span>
+      <span>Contacts</span>
+    </div>
+
+    <h2 class="page-title">Required Contacts</h2>
+    <p class="page-subtitle">Incident #2026-1201-003 - 200 gal diesel at 12 Mile &amp; Gratiot Ave, Mt. Clemens</p>
+
+    <div class="incident-bar">
+      <div class="incident-detail"><span class="incident-detail-label">Location</span> <span class="incident-detail-value">12 Mile &amp; Gratiot Ave</span></div>
+      <div class="incident-detail"><span class="incident-detail-label">Material</span> <span class="incident-detail-value">Diesel Fuel</span></div>
+      <div class="incident-detail"><span class="incident-detail-label">Quantity</span> <span class="incident-detail-value">~200 gal</span></div>
+      <div class="incident-detail"><span class="incident-detail-label">Jurisdictions</span> <span class="incident-detail-value">4</span></div>
+      <div class="incident-detail"><span class="incident-detail-label">Total Contacts</span> <span class="incident-detail-value">7</span></div>
+    </div>
+
+    <div class="panels">
+      <!-- RESPONSE -->
+      <div>
+        <div class="panel-header panel-header-response">
+          <span class="panel-title panel-title-response">&#9888; Response - Act Now</span>
+          <span class="panel-count">4 contacts</span>
+        </div>
+
+        <div class="contact-row contact-row-response">
+          <div class="contact-top"><div><div class="contact-name">Mt. Clemens DPW - On-Call</div><div class="contact-org">City of Mt. Clemens</div></div><span class="deadline-badge deadline-immediate">Immediate</span></div>
+          <div class="contact-title">Department of Public Works - Emergency Dispatch</div>
+          <div class="contact-actions"><a href="tel:5864693294" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> (586) 469-3294</a></div>
+        </div>
+
+        <div class="contact-row contact-row-response">
+          <div class="contact-top"><div><div class="contact-name">Macomb County Emergency Management</div><div class="contact-org">Macomb County</div></div><span class="deadline-badge deadline-immediate">Immediate</span></div>
+          <div class="contact-title">24/7 Emergency Operations Center</div>
+          <div class="contact-actions">
+            <a href="tel:5864695325" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> (586) 469-5325</a>
+            <a href="mailto:emergency@macombgov.org" class="contact-link contact-link-email"><span class="contact-link-icon">&#9993;</span> emergency@macombgov.org</a>
+          </div>
+        </div>
+
+        <div class="contact-row contact-row-response">
+          <div class="contact-top"><div><div class="contact-name">Macomb County Public Works</div><div class="contact-org">Drain Maintenance Division</div></div><span class="deadline-badge deadline-immediate">Immediate</span></div>
+          <div class="contact-title">Red Run Drain - county-maintained</div>
+          <div class="contact-actions">
+            <a href="tel:5864695325" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> (586) 469-5325</a>
+            <a href="mailto:public.works@macombgov.org" class="contact-link contact-link-email"><span class="contact-link-icon">&#9993;</span> public.works@macombgov.org</a>
+          </div>
+        </div>
+
+        <div class="contact-row contact-row-response">
+          <div class="contact-top"><div><div class="contact-name">National Response Center</div><div class="contact-org">U.S. Coast Guard</div></div><span class="deadline-badge deadline-immediate">Immediate</span></div>
+          <div class="contact-title">CERCLA RQ exceeded - federal reporting required</div>
+          <div class="contact-actions"><a href="tel:18004248802" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> 1-800-424-8802</a></div>
+        </div>
+      </div>
+
+      <!-- REGULATORY -->
+      <div>
+        <div class="panel-header panel-header-regulatory">
+          <span class="panel-title panel-title-regulatory">&#9432; Regulatory - Notify</span>
+          <span class="panel-count">3 contacts</span>
+        </div>
+
+        <div class="contact-row contact-row-regulatory-urgent">
+          <div class="contact-top"><div><div class="contact-name">EGLE - District 11 (Warren)</div><div class="contact-org">Michigan Dept. of Environment, Great Lakes &amp; Energy</div></div><span class="deadline-badge deadline-24h">Within 24 hrs</span></div>
+          <div class="contact-title">Pollution Emergency Alerting System (PEAS)</div>
+          <div class="contact-actions">
+            <a href="tel:18002924706" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> 1-800-292-4706</a>
+            <a href="mailto:egle-peas@michigan.gov" class="contact-link contact-link-email"><span class="contact-link-icon">&#9993;</span> egle-peas@michigan.gov</a>
+          </div>
+        </div>
+
+        <div class="contact-row contact-row-regulatory">
+          <div class="contact-top"><div><div class="contact-name">Macomb County Health Dept.</div><div class="contact-org">Environmental Health Services</div></div><span class="deadline-badge deadline-24h">Within 24 hrs</span></div>
+          <div class="contact-title">Surface water contamination - petroleum near public waterway</div>
+          <div class="contact-actions">
+            <a href="tel:5864695236" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> (586) 469-5236</a>
+            <a href="mailto:envhealth@macombgov.org" class="contact-link contact-link-email"><span class="contact-link-icon">&#9993;</span> envhealth@macombgov.org</a>
+          </div>
+        </div>
+
+        <div class="contact-row contact-row-regulatory">
+          <div class="contact-top"><div><div class="contact-name">EPA Region 5 - Chicago</div><div class="contact-org">U.S. Environmental Protection Agency</div></div><span class="deadline-badge deadline-30d">Within 30 days</span></div>
+          <div class="contact-title">Written follow-up required for CERCLA-reportable spill</div>
+          <div class="contact-actions">
+            <a href="tel:3123531440" class="contact-link contact-link-phone"><span class="contact-link-icon">&#9742;</span> (312) 353-1440</a>
+            <a href="mailto:r5-reports@epa.gov" class="contact-link contact-link-email"><span class="contact-link-icon">&#9993;</span> r5-reports@epa.gov</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <a href="#" class="btn btn-primary">Save Incident &amp; Contacts</a>
+      <a href="#" class="btn btn-secondary">&#8592; Back to Map</a>
+      <a href="#" class="btn btn-secondary">Export PDF</a>
+      <a href="#" class="btn btn-secondary">Print</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>Macomb County Public Works</strong><br>21777 Dunham Road, Clinton Township, MI 48036<br>Phone: (586) 469-5325 &nbsp;|&nbsp; GIS: (586) 469-5285</div>
+    <div><a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Accessibility</a> &nbsp;|&nbsp; <a href="#">macombgov.org</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

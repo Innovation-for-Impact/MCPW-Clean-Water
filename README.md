@@ -14,21 +14,21 @@ A web application for reporting water spills in Macomb County, MI. A reporter en
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | ArcGIS Maps SDK for JavaScript 4.x |
+| Frontend | React 19 + TypeScript + Vite + ArcGIS Maps SDK 5.x (`@arcgis/core`) |
 | Backend | FastAPI (Python) |
 | Database | PostgreSQL + PostGIS |
-| Data | Macomb County, Michigan, and USGS (NHD/WBD) GIS layers |
+| Data | Macomb County (MCPWO enterprise SDE), Michigan, and USGS (NHD/WBD) GIS layers |
 
 ## Workstreams
 
 | # | Workstream | Description |
 | --- | --- | --- |
-| WS1 | Map & Geotagging UI | Map with search, click-to-pin, and impact buffer — *planning only* |
-| WS2 | Incident Intake & Parsing | Structured form + free-text parser → validated incident — **backend complete**: spill parser, material categories (MCPWO protocol), buffer radius, `POST /incidents/parse`, TypeScript types |
-| WS3 | Jurisdiction Layers & Spatial Query | Point/buffer → list of jurisdictions + downstream path — **64 jurisdictions + 1,917 waterways loaded, 38/38 spatial tests passing, GeoJSON endpoints live** |
-| WS4 | Contacts Directory & Rules Engine | Jurisdictions + material + size → contacts with deadlines — **35 rules, 35 contacts (Red Run doc verified), rules engine wired into /lookup** |
+| WS1 | Map & Geotagging UI | **Complete** — React 19 + ArcGIS Maps SDK 5.x. Map with search, click-to-pin, drag-to-adjust, geodesic impact buffer, layer toggles (5 layers from WS3 endpoints), jurisdiction highlighting, geolocation, manual coordinate entry. Auth-gated routing, login/logout with JWT. All in `frontend/`. |
+| WS2 | Incident Intake & Parsing | **Complete** — Structured form with controlled state, free-text parse & auto-fill (`POST /incidents/parse`), form validation, submit → `POST /incidents` → `POST /lookup` → results navigation, CERCLA RQ alert, buffer radius sync, reporter info fields, loading/error states. Backend: spill parser, material categories, buffer radius, unit conversion, CERCLA thresholds. |
+| WS3 | Jurisdiction Layers & Spatial Query | Point/buffer → list of jurisdictions + downstream path — **64 jurisdictions + 1,917 waterways loaded, 38/38 spatial tests passing, GeoJSON endpoints live**. Drain districts + outfalls located in MCPWO SDE (pending export) |
+| WS4 | Contacts Directory & Rules Engine | Jurisdictions + material + size → contacts with deadlines — **35 rules, 35 contacts, 26 verified (21 doc + 5 web), 9 need phone calls** |
 | WS5 | Backend API & Data Model | REST API (21 endpoints), DB, JWT auth, RBAC, webhooks — **207 unit tests + 38 spatial + 9 e2e = 254 total passing** |
-| WS6 | Results UI, QA & Deployment | Response/Regulatory panels, end-to-end tests, hosting — *planning only* |
+| WS6 | Results UI, QA & Deployment | Response/Regulatory panels, end-to-end tests, hosting — **page scaffolds built** (SpillResultsPage, ContactsPage, IncidentsPage, AdminPage in `frontend/`). Wireframes in `wireframes/`. Needs WS2 form integration + live data wiring. |
 
 ## API Endpoints
 

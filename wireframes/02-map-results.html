@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spill Results - Macomb County Spill Response</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #002744;
+    --primary: #003366;
+    --accent: #0059B3;
+    --accent-light: #3D8BD4;
+    --sky: #E8F0FE;
+    --ice: #F4F7FB;
+    --page-bg: #EAEFF4;
+    --white: #FFFFFF;
+    --text: #1A2B3C;
+    --text-muted: #5A6B7C;
+    --border: #C8D3DE;
+    --border-light: #DFE6ED;
+    --success: #1A7A3A;
+    --warning: #B8860B;
+    --danger: #B33A2A;
+    --radius: 3px;
+    --font: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Open Sans', -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font); color: var(--text); background: var(--white);
+    line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  .header {
+    background: var(--navy); border-bottom: 3px solid var(--accent);
+    padding: 0 24px; display: flex; align-items: center; gap: 20px; height: 72px;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: #fff; flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-family: var(--font); font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #fff; line-height: 1.1;
+  }
+  .logo-text span { font-size: 0.78rem; color: rgba(255,255,255,0.7); font-weight: 400; }
+  .header-nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .header-nav a {
+    color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    padding: 8px 14px; transition: color 0.15s;
+  }
+  .header-nav a:hover { color: #fff; }
+  .user-badge { color: var(--accent-light); font-size: 0.75rem; font-weight: 700; margin-left: 8px; }
+
+  .layout { display: flex; flex: 1; width: 100%; }
+
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--white);
+    border-right: 1px solid var(--border-light); padding: 24px 0;
+  }
+  .sidebar-section { padding: 0 16px; margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); padding: 0 12px; margin-bottom: 6px;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; color: var(--text); text-decoration: none;
+    font-size: 0.88rem; font-weight: 500; border-radius: var(--radius);
+    border-left: 3px solid transparent; margin: 1px 0; transition: all 0.12s;
+  }
+  .sidebar a:hover { background: var(--ice); color: var(--accent); }
+  .sidebar a.active { background: var(--sky); color: var(--accent); font-weight: 700; border-left-color: var(--accent); }
+  .sidebar-icon { width: 18px; text-align: center; font-size: 0.85rem; opacity: 0.6; }
+  .sidebar a.active .sidebar-icon { opacity: 1; }
+  .sidebar-divider { height: 1px; background: var(--border-light); margin: 16px 16px; }
+
+  .main { flex: 1; padding: 24px 32px 48px; min-width: 0; background: var(--white); }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb .sep { color: var(--border); }
+
+  .page-title {
+    font-family: var(--font-display); font-size: 1.65rem;
+    color: var(--navy); font-weight: 700; margin-bottom: 4px; line-height: 1.2;
+  }
+  .page-subtitle { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px; }
+
+  /* ── INCIDENT SUMMARY ── */
+  .summary-bar {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    padding-bottom: 16px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .summary-item {}
+  .summary-label {
+    font-size: 0.7rem; color: var(--text-muted); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px;
+  }
+  .summary-value { font-size: 0.95rem; font-weight: 700; color: var(--navy); }
+
+  /* ── ALERT ── */
+  .alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; font-size: 0.85rem; margin-bottom: 20px; line-height: 1.5;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .alert-warning { color: #6B4E00; }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* ── MAP PLACEHOLDER ── */
+  .map-container {
+    background: #DDE4EC; border: 1px solid var(--border);
+    height: 420px; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; margin-bottom: 24px;
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,39,68,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,39,68,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .map-buffer {
+    position: absolute; width: 180px; height: 180px; border-radius: 50%;
+    background: rgba(0,89,179,0.08); border: 2px solid rgba(0,89,179,0.35);
+    top: 50%; left: 55%; transform: translate(-50%, -50%);
+  }
+  .map-buffer-inner {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--danger); border: 2px solid #fff;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .map-poly-1 {
+    position: absolute; width: 280px; height: 200px;
+    background: rgba(26,122,58,0.06); border: 1.5px dashed rgba(26,122,58,0.3);
+    top: 80px; left: 180px; transform: skewX(-5deg);
+  }
+  .map-poly-2 {
+    position: absolute; width: 320px; height: 160px;
+    background: rgba(184,134,11,0.06); border: 1.5px dashed rgba(184,134,11,0.3);
+    top: 160px; left: 60px; transform: skewY(2deg);
+  }
+  .map-label { position: relative; z-index: 2; text-align: center; color: var(--text-muted); }
+  .map-label-main { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .map-label-sub { font-size: 0.82rem; }
+  .map-waterway {
+    position: absolute; top: 120px; left: 50%; width: 300px; height: 200px;
+    transform: translateX(-50%); pointer-events: none;
+  }
+  .map-waterway svg { width: 100%; height: 100%; }
+
+  /* ── TWO-COLUMN ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 24px; }
+
+  .section-title {
+    font-size: 0.95rem; font-weight: 700; color: var(--navy);
+    padding-bottom: 10px; margin-bottom: 12px;
+    border-bottom: 2px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-count { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+  .jurisdiction-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 0.9rem;
+  }
+  .jurisdiction-item:last-child { border-bottom: none; }
+  .layer-badge {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 2px; white-space: nowrap;
+  }
+  .badge-muni { background: #E3F0E8; color: #1A6B3A; }
+  .badge-ws { background: #FFF5E0; color: #8B6914; }
+  .badge-shore { background: #E0EFF9; color: #1A5A8A; }
+  .badge-county { background: #F0E8F5; color: #5A3A7A; }
+
+  .downstream-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 8px 0; font-size: 0.88rem;
+  }
+  .downstream-num {
+    width: 24px; height: 24px; background: var(--accent); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .downstream-connector {
+    width: 24px; display: flex; justify-content: center;
+    color: var(--border); font-size: 0.8rem; line-height: 1;
+  }
+  .downstream-name { font-weight: 600; color: var(--text); }
+  .downstream-detail { font-size: 0.78rem; color: var(--text-muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; font-family: var(--font); font-size: 0.88rem; font-weight: 700;
+    border: none; border-radius: var(--radius); cursor: pointer;
+    transition: all 0.15s; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #004A99; }
+  .btn-secondary { background: var(--white); color: var(--accent); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--sky); }
+  .actions-bar { display: flex; gap: 12px; align-items: center; }
+
+  .footer {
+    background: var(--navy); color: rgba(255,255,255,0.65);
+    padding: 28px 32px; font-size: 0.78rem; line-height: 1.6; margin-top: auto;
+  }
+  .footer-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; justify-content: space-between; gap: 32px;
+  }
+  .footer strong { color: rgba(255,255,255,0.85); }
+  .footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+  .footer a:hover { color: #fff; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .summary-bar { gap: 16px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="header-logo">
+    <img src="county-seal.png" alt="Macomb County Seal" class="logo-mark">
+    <div class="logo-text">
+      <h1>Macomb County</h1>
+      <span>Spill Response System</span>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Help</a>
+    <span class="user-badge">RESPONDER</span>
+  </nav>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Response</div>
+      <a href="#" class="active"><span class="sidebar-icon">&#9888;</span> Report Spill</a>
+      <a href="#"><span class="sidebar-icon">&#9776;</span> View Incidents</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Directory</div>
+      <a href="#"><span class="sidebar-icon">&#9742;</span> Contacts</a>
+      <a href="#"><span class="sidebar-icon">&#9881;</span> Rules</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <a href="#"><span class="sidebar-icon">&#9879;</span> Admin</a>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">County</div>
+      <a href="#">Elected Officials</a>
+      <a href="#">Career Opportunities</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="#">Home</a> <span class="sep">/</span>
+      <a href="#">Public Works</a> <span class="sep">/</span>
+      <a href="#">Spill Response</a> <span class="sep">/</span>
+      <a href="#">Report</a> <span class="sep">/</span>
+      <span>Results</span>
+    </div>
+
+    <h2 class="page-title">Spill Lookup Results</h2>
+    <p class="page-subtitle">Incident #2026-1201-003 - submitted Dec 1, 2026 at 14:32 EST</p>
+
+    <div class="alert alert-warning">
+      <span class="alert-icon">&#9888;</span>
+      <div>
+        <strong>Federal reporting may be required.</strong> Estimated 200 gal of diesel fuel exceeds the CERCLA Reportable Quantity (RQ) threshold of 25 gallons. Contact the National Response Center at <strong>1-800-424-8802</strong>.
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="summary-item">
+        <div class="summary-label">Location</div>
+        <div class="summary-value">12 Mile &amp; Gratiot Ave</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Material</div>
+        <div class="summary-value">Petroleum / Diesel</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Quantity</div>
+        <div class="summary-value">~200 gal</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Buffer Radius</div>
+        <div class="summary-value">150 m</div>
+      </div>
+    </div>
+
+    <div class="map-container">
+      <div class="map-grid"></div>
+      <div class="map-poly-1"></div>
+      <div class="map-poly-2"></div>
+      <div class="map-waterway">
+        <svg viewBox="0 0 300 200" fill="none">
+          <path d="M 30 10 C 80 40, 120 80, 150 100 S 200 150, 270 180" stroke="rgba(0,89,179,0.4)" stroke-width="3" stroke-dasharray="8 4" fill="none"/>
+          <polygon points="265,172 275,182 260,185" fill="rgba(0,89,179,0.4)"/>
+        </svg>
+      </div>
+      <div class="map-buffer"><div class="map-buffer-inner"></div></div>
+      <div class="map-label">
+        <div class="map-label-main">ArcGIS Map</div>
+        <div class="map-label-sub">Jurisdictions highlighted &middot; 150m buffer shown &middot; Downstream path traced</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-title">Jurisdictions Found <span class="section-count">4 layers</span></div>
+        <div class="jurisdiction-item"><span class="layer-badge badge-muni">Municipality</span> <span>City of Mt. Clemens</span></div>
+        <div class="jurisdiction-item"><span class="layer-badge badge-ws">Subwatershed</span> <span>Red Run Sub-Basin</span></div>
+        <div class="jurisdiction-item"><span class="layer-badge badge-county">County</span> <span>Macomb County</span></div>
+        <div class="jurisdiction-item"><span class="layer-badge badge-shore">Shoreline</span> <span>Lake St. Clair</span></div>
+      </div>
+
+      <div>
+        <div class="section-title">Downstream Path <span class="section-count">6 segments</span></div>
+        <div class="downstream-item"><span class="downstream-num">1</span><div><div class="downstream-name">Red Run Drain</div><div class="downstream-detail">Near 12 Mile Rd &middot; 0.3 mi</div></div></div>
+        <div class="downstream-connector">&#8595;</div>
+        <div class="downstream-item"><span class="downstream-num">2</span><div><div class="downstream-name">Red Run Drain</div><div class="downstream-detail">Main channel &middot; 1.2 mi</div></div></div>
+        <div class="downstream-connector">&#8595;</div>
+        <div class="downstream-item"><span class="downstream-num">3</span><div><div class="downstream-name">Clinton River</div><div class="downstream-detail">Confluence at Harrison Twp &middot; 2.8 mi</div></div></div>
+        <div class="downstream-connector">&#8595;</div>
+        <div class="downstream-item"><span class="downstream-num">4</span><div><div class="downstream-name">Clinton River</div><div class="downstream-detail">Main stem &middot; 4.1 mi</div></div></div>
+        <div class="downstream-connector">&#8595;</div>
+        <div class="downstream-item"><span class="downstream-num">5</span><div><div class="downstream-name">Clinton River Spillway</div><div class="downstream-detail">Terminal segment &middot; 0.6 mi</div></div></div>
+        <div class="downstream-connector">&#8595;</div>
+        <div class="downstream-item"><span class="downstream-num">6</span><div><div class="downstream-name" style="color:var(--accent);">Lake St. Clair</div><div class="downstream-detail">Receiving water body</div></div></div>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <a href="#" class="btn btn-primary">View Required Contacts &#8594;</a>
+      <a href="#" class="btn btn-secondary">Save Incident</a>
+      <a href="#" class="btn btn-secondary">Export PDF</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>Macomb County Public Works</strong><br>21777 Dunham Road, Clinton Township, MI 48036<br>Phone: (586) 469-5325 &nbsp;|&nbsp; GIS: (586) 469-5285</div>
+    <div><a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Accessibility</a> &nbsp;|&nbsp; <a href="#">macombgov.org</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
