@@ -173,7 +173,7 @@ This lets you review jurisdictions, downstream path, and required contacts for a
 
 ### Managing Incident Status
 
-Incidents follow a three-state lifecycle: **Open** -> **Under Review** -> **Closed**.
+Incidents follow a three-state lifecycle: **Open** -> **Under Review** -> **Closed**. Transitions are enforced server-side — closed incidents cannot be reopened, and under-review incidents cannot go back to open.
 
 **Mark as Under Review**: For any open incident, click the **Review** button in the Actions column (responder/admin only). This immediately updates the status -- no additional input required. Use this when a responder is actively investigating.
 
