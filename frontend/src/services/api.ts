@@ -1,7 +1,4 @@
-import { mockApi } from './mockApi';
-
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
 /** Set by AuthProvider on mount — allows apiFetch to dispatch LOGOUT on 401. */
 let onUnauthorized: (() => void) | null = null;
@@ -69,4 +66,4 @@ const liveApi = {
     apiFetch<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
 };
 
-export const api = DEMO_MODE ? mockApi : liveApi;
+export const api = liveApi;

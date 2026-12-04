@@ -51,13 +51,16 @@ export default function IncidentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Filters
+  // Filters — applied only when user clicks Filter (via fetchKey)
   const [status, setStatus] = useState('');
   const [material, setMaterial] = useState('');
   const [since, setSince] = useState('');
   const [until, setUntil] = useState('');
   const [page, setPage] = useState(0);
   const [fetchKey, setFetchKey] = useState(0);
+
+  // Refs to read current filter values inside the effect without depending on them
+  const filtersRef = { status, material, since, until };
 
   // Status update
   const [updating, setUpdating] = useState<string | null>(null);
@@ -66,14 +69,15 @@ export default function IncidentsPage() {
   const [closureError, setClosureError] = useState<string | null>(null);
 
   useEffect(() => {
+    const { status: s, material: m, since: sinceVal, until: untilVal } = filtersRef;
     let cancelled = false;
     setLoading(true);
     setError(null);
     api.getWithHeaders<IncidentSummary[]>(`/incidents?${new URLSearchParams({
-      ...(status && { status }),
-      ...(material && { material }),
-      ...(since && { since: new Date(since).toISOString() }),
-      ...(until && { until: new Date(until + 'T23:59:59').toISOString() }),
+      ...(s && { status: s }),
+      ...(m && { material: m }),
+      ...(sinceVal && { since: new Date(sinceVal).toISOString() }),
+      ...(untilVal && { until: new Date(untilVal + 'T23:59:59').toISOString() }),
       limit: String(PAGE_SIZE),
       offset: String(page * PAGE_SIZE),
     }).toString()}`)
@@ -87,7 +91,8 @@ export default function IncidentsPage() {
       .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load incidents.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [status, material, since, until, page, fetchKey]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, fetchKey]);
 
   function handleFilter() {
     setPage(0);

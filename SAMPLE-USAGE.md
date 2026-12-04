@@ -251,46 +251,6 @@ Click **Sign Out** in the top-right corner of the header. This clears the JWT to
 
 ---
 
-## Demo Mode (GitHub Pages)
-
-The app runs as a static demo at **https://innovation-for-impact.github.io/MCPW-Clean-Water/** with no backend required. All API calls return realistic mock data.
-
-### Quick Test Walkthrough
-
-1. **Login**: Open the demo URL. Enter `responder` / `responder123` and click **Sign in**.
-
-2. **Parse a spill report**: On the Report Spill page, scroll to **Auto-Fill from Text** and paste:
-
-   > Sanitary sewer overflow estimated 500 gallons of raw sewage discharging into the Clinton River near Gratiot Ave and Crocker Blvd, Mt Clemens. Manhole surcharging observed. City DPW notified and on scene.
-
-   Click **Parse & Auto-Fill Fields**. The form should populate: material = Sewage / Wastewater, quantity = 500 gal, water body = Clinton River. The map pin drops near Mt Clemens.
-
-3. **Submit**: Add reporter name and phone (e.g., "Jane Smith", "5865551234"), then click **Submit Spill Report**. You'll be redirected to the **Spill Lookup Results** page showing:
-   - Jurisdictions: City of Sterling Heights, Macomb County, McCoy Drain-Red Run, Big Beaver Creek
-   - Downstream path: Red Run → Clinton River → Clinton River Spillway
-   - Response contacts (red panel): MCPWO Emergency Hotline, Environmental Engineer, DPW, Fire Dept
-   - Regulatory contacts (blue panel): EGLE PEAS, EGLE District 11, Macomb County Health Dept, EPA Region 5, National Response Center
-
-4. **View Incidents**: Navigate to **View Incidents** in the sidebar. You'll see 5 sample incidents with filters for status and material. Click **Lookup** on any row to re-run the spatial query and see contacts.
-
-5. **Status management**: Click **Review** on an open incident to mark it Under Review. Click **Close** — a modal will ask for a closure report before allowing close.
-
-6. **Contacts & Rules**: Check the **Contacts** page (15 agencies) and **Rules** page (11 notification rules with legal citations and deadlines).
-
-7. **Admin**: The **Admin** page shows system health (API + DB green), recent incidents, and contact verification status.
-
-### Demo Accounts
-
-| Username    | Password        | Role      |
-|-------------|-----------------|-----------|
-| `admin`     | `admin123`      | admin     |
-| `responder` | `responder123`  | responder |
-| `viewer`    | `viewer123`     | viewer    |
-
-**Note**: Demo mode uses `HashRouter` so URLs look like `/#/incidents`. The map loads but jurisdiction overlay layers return empty GeoJSON (no spatial data in demo mode).
-
----
-
 ## API Endpoints Reference
 
 The frontend interacts with these backend endpoints:
