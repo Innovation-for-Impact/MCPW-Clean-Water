@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
 import { useAuthContext } from '@/context/AuthContext';
 import LoginForm from '@/components/LoginForm';
 import Header from '@/components/layout/Header';
@@ -55,12 +55,16 @@ function AppContent() {
   );
 }
 
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+const Router = DEMO_MODE ? HashRouter : BrowserRouter;
+const routerProps = DEMO_MODE ? {} : { basename: import.meta.env.BASE_URL };
+
 export default function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
+      <Router {...routerProps}>
         <AppContent />
-      </BrowserRouter>
+      </Router>
     </ErrorBoundary>
   );
 }

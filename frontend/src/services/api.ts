@@ -1,3 +1,6 @@
+import { mockApi } from './mockApi';
+
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 /** Set by AuthProvider on mount — allows apiFetch to dispatch LOGOUT on 401. */
@@ -57,7 +60,7 @@ async function apiFetchWithHeaders<T>(path: string, options: RequestInit = {}): 
   return { data, headers: res.headers };
 }
 
-export const api = {
+const liveApi = {
   get: <T>(path: string) => apiFetch<T>(path),
   getWithHeaders: <T>(path: string) => apiFetchWithHeaders<T>(path),
   post: <T>(path: string, body: unknown) =>
@@ -65,3 +68,5 @@ export const api = {
   patch: <T>(path: string, body: unknown) =>
     apiFetch<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
 };
+
+export const api = DEMO_MODE ? mockApi : liveApi;
