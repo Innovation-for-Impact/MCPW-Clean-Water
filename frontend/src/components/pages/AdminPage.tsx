@@ -67,13 +67,6 @@ export default function AdminPage() {
 
   return (
     <main className="main">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link> <span className="sep">/</span>
-        <Link to="/">Public Works</Link> <span className="sep">/</span>
-        <Link to="/">Spill Response</Link> <span className="sep">/</span>
-        <span>Admin Dashboard</span>
-      </div>
-
       <h2 className="page-title">Admin Dashboard</h2>
       <p className="page-subtitle">
         {loading ? 'Loading...' : `System overview \u00B7 ${new Date(now).toLocaleString()}`}

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { api } from '@/services/api';
 import type { RuleResponse, ContactResponse } from '../../../../shared/api-types';
 
@@ -68,12 +67,6 @@ export default function RulesPage() {
 
   return (
     <main className="main">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link> <span className="sep">/</span>
-        <Link to="/">Spill Response</Link> <span className="sep">/</span>
-        <span>Notification Rules</span>
-      </div>
-
       <h2 className="page-title">Notification Rules</h2>
       <p className="page-subtitle">
         {loading ? 'Loading...' : `${sorted.length} rule${sorted.length !== 1 ? 's' : ''} shown`}

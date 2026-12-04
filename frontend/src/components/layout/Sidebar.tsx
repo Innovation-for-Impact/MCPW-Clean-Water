@@ -5,29 +5,19 @@ export default function Sidebar() {
     <nav className="sidebar">
       <div className="sidebar-section">
         <div className="sidebar-label">Response</div>
-        <NavLink to="/" end>
-          <span className="sidebar-icon">&#9888;</span> Report Spill
-        </NavLink>
-        <NavLink to="/incidents">
-          <span className="sidebar-icon">&#9776;</span> View Incidents
-        </NavLink>
+        <NavLink to="/" end>Report Spill</NavLink>
+        <NavLink to="/incidents">View Incidents</NavLink>
       </div>
       <div className="sidebar-divider" />
       <div className="sidebar-section">
         <div className="sidebar-label">Directory</div>
-        <NavLink to="/contacts">
-          <span className="sidebar-icon">&#9742;</span> Contacts
-        </NavLink>
-        <NavLink to="/rules">
-          <span className="sidebar-icon">&#9881;</span> Rules
-        </NavLink>
+        <NavLink to="/contacts">Contacts</NavLink>
+        <NavLink to="/rules">Rules</NavLink>
       </div>
       <div className="sidebar-divider" />
       <div className="sidebar-section">
         <div className="sidebar-label">System</div>
-        <NavLink to="/admin">
-          <span className="sidebar-icon">&#9879;</span> Admin
-        </NavLink>
+        <NavLink to="/admin">Admin</NavLink>
       </div>
     </nav>
   );

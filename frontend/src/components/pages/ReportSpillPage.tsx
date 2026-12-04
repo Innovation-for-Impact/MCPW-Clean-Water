@@ -29,13 +29,6 @@ export default function ReportSpillPage() {
 
   return (
     <main className="main">
-      <div className="breadcrumb">
-        <a href="#">Home</a> <span className="sep">/</span>
-        <a href="#">Public Works</a> <span className="sep">/</span>
-        <a href="#">Spill Response</a> <span className="sep">/</span>
-        <span>Report</span>
-      </div>
-
       <h2 className="page-title">Report a Spill</h2>
       <p className="page-subtitle">
         Enter spill details below. Required fields are marked with an asterisk.

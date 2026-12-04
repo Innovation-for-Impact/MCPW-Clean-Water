@@ -181,12 +181,6 @@ export default function IncidentsPage() {
 
   return (
     <main className="main">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link> <span className="sep">/</span>
-        <Link to="/">Public Works</Link> <span className="sep">/</span>
-        <Link to="/">Spill Response</Link> <span className="sep">/</span>
-        <span>Incident History</span>
-      </div>
 
       <div className="page-header">
         <div>

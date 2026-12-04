@@ -59,18 +59,6 @@ export default function ContactsPage() {
 
   return (
     <main className="main">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link> <span className="sep">/</span>
-        <Link to="/">Spill Response</Link> <span className="sep">/</span>
-        {isLookupMode ? (
-          <>
-            <Link to="/">Report</Link> <span className="sep">/</span>
-            <Link to="/results">Results</Link> <span className="sep">/</span>
-          </>
-        ) : null}
-        <span>Contacts</span>
-      </div>
-
       <h2 className="page-title">
         {isLookupMode ? 'Required Contacts' : 'Contact Directory'}
       </h2>

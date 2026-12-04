@@ -94,14 +94,6 @@ export default function SpillResultsPage() {
 
   return (
     <main className="main">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link> <span className="sep">/</span>
-        <Link to="/">Public Works</Link> <span className="sep">/</span>
-        <Link to="/">Spill Response</Link> <span className="sep">/</span>
-        <Link to="/">Report</Link> <span className="sep">/</span>
-        <span>Results</span>
-      </div>
-
       <h2 className="page-title">Spill Lookup Results</h2>
       <p className="page-subtitle">
         {result.jurisdictions.length} jurisdiction{result.jurisdictions.length !== 1 ? 's' : ''} found
