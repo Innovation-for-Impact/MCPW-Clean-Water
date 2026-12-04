@@ -7,7 +7,7 @@ export function setOnUnauthorized(cb: () => void) {
   onUnauthorized = cb;
 }
 
-async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request(path: string, options: RequestInit = {}): Promise<Response> {
   const token = localStorage.getItem('token');
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -28,42 +28,15 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
     throw new Error(`API ${res.status}: ${text}`);
   }
 
-  return res.json();
+  return res;
 }
 
-/** Like apiFetch but also returns response headers (e.g., X-Total-Count). */
-async function apiFetchWithHeaders<T>(path: string, options: RequestInit = {}): Promise<{ data: T; headers: Headers }> {
-  const token = localStorage.getItem('token');
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string>),
-  };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-
-  if (!res.ok) {
-    if (res.status === 401) {
-      localStorage.removeItem('token');
-      if (onUnauthorized) onUnauthorized();
-    }
-    const text = await res.text();
-    throw new Error(`API ${res.status}: ${text}`);
-  }
-
-  const data: T = await res.json();
-  return { data, headers: res.headers };
-}
-
-const liveApi = {
-  get: <T>(path: string) => apiFetch<T>(path),
-  getWithHeaders: <T>(path: string) => apiFetchWithHeaders<T>(path),
+export const api = {
+  get: <T>(path: string) => request(path).then((r) => r.json() as Promise<T>),
+  getWithHeaders: <T>(path: string) =>
+    request(path).then(async (r) => ({ data: (await r.json()) as T, headers: r.headers })),
   post: <T>(path: string, body: unknown) =>
-    apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+    request(path, { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>),
   patch: <T>(path: string, body: unknown) =>
-    apiFetch<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
+    request(path, { method: 'PATCH', body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>),
 };
-
-export const api = liveApi;

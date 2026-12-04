@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react';
 import type { AuthState, AuthAction } from './types';
 import { setOnUnauthorized } from '../services/api';
+import { parseTokenPayload } from '../utils/token';
 
 const initialAuthState: AuthState = {
   isAuthenticated: false,
@@ -13,16 +14,15 @@ function getInitialAuthState(): AuthState {
   if (!token) return initialAuthState;
 
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const exp = payload.exp * 1000;
-    if (Date.now() >= exp) {
+    const { role, exp } = parseTokenPayload(token);
+    if (Date.now() >= exp * 1000) {
       localStorage.removeItem('token');
       return initialAuthState;
     }
     return {
       isAuthenticated: true,
       token,
-      userRole: payload.role ?? null,
+      userRole: role ?? null,
     };
   } catch {
     localStorage.removeItem('token');

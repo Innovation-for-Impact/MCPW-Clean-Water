@@ -7,6 +7,72 @@ import JurisdictionHighlight from '@/components/JurisdictionHighlight';
 import ContactCard from '@/components/ContactCard';
 import { useMapContext } from '@/context/MapContext';
 import { formatCoordinate } from '@/utils/coordinates';
+import type { SpillDetails } from '@/context/types';
+
+const MATERIAL_LABELS: Record<string, string> = {
+  oil_fuel: 'Petroleum / Oil',
+  chemical_hazmat: 'Chemical / Industrial',
+  sewage: 'Sewage / Wastewater',
+  unknown_other: 'Unknown / Other',
+};
+
+const WATER_BODY_LABELS: Record<string, string> = {
+  lake_st_clair: 'Lake St. Clair',
+  clinton_river: 'Clinton River',
+  tributary: 'Tributary',
+  county_drain: 'County Drain',
+  storm_sewer: 'Storm Sewer',
+  unknown: 'Unknown',
+};
+
+function formatDateTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString();
+  } catch {
+    return iso;
+  }
+}
+
+function SpillDetailsSummary({ details }: { details: SpillDetails }) {
+  return (
+    <div className="summary-bar" style={{ marginTop: '12px' }}>
+      <div className="summary-item">
+        <div className="summary-label">Material</div>
+        <div className="summary-value">
+          {MATERIAL_LABELS[details.material] || details.material}
+          {details.materialDetail && ` — ${details.materialDetail}`}
+        </div>
+      </div>
+      {details.quantity != null && details.quantity > 0 && (
+        <div className="summary-item">
+          <div className="summary-label">Quantity</div>
+          <div className="summary-value">
+            {details.quantity} {details.quantityUnit || 'gal'}
+            {details.quantityGallons != null && details.quantityUnit !== 'gal' && ` (${Math.round(details.quantityGallons)} gal)`}
+          </div>
+        </div>
+      )}
+      {details.waterBody && details.waterBody !== 'unknown' && (
+        <div className="summary-item">
+          <div className="summary-label">Water Body</div>
+          <div className="summary-value">{WATER_BODY_LABELS[details.waterBody] || details.waterBody}</div>
+        </div>
+      )}
+      {details.timeObserved && (
+        <div className="summary-item">
+          <div className="summary-label">Time Observed</div>
+          <div className="summary-value">{formatDateTime(details.timeObserved)}</div>
+        </div>
+      )}
+      {details.reporterName && (
+        <div className="summary-item">
+          <div className="summary-label">Reporter</div>
+          <div className="summary-value">{details.reporterName}</div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const LAYER_BADGE: Record<string, { className: string; label: string }> = {
   municipality: { className: 'badge-muni', label: 'Municipality' },
@@ -18,6 +84,7 @@ const LAYER_BADGE: Record<string, { className: string; label: string }> = {
 export default function SpillResultsPage() {
   const { state } = useMapContext();
   const result = state.lookupResult;
+  const spillDetails = state.spillDetails;
 
   // Redirect to intake if no result
   if (!result) return <Navigate to="/" replace />;
@@ -59,6 +126,8 @@ export default function SpillResultsPage() {
           </div>
         </div>
       )}
+
+      {spillDetails && <SpillDetailsSummary details={spillDetails} />}
 
       <MapPanel />
       <SpillPin />

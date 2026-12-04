@@ -6,6 +6,7 @@ export const initialState: MapState = {
   pin: null,
   bufferRadiusM: DEFAULT_BUFFER_M,
   lookupResult: null,
+  spillDetails: null,
   activeOverlays: new Set(['municipality']),
 };
 
@@ -28,7 +29,9 @@ export function mapReducer(state: MapState, action: MapAction): MapState {
     case 'SET_LOOKUP_RESULT':
       return { ...state, lookupResult: action.payload };
     case 'CLEAR_LOOKUP_RESULT':
-      return { ...state, lookupResult: null };
+      return { ...state, lookupResult: null, spillDetails: null };
+    case 'SET_SPILL_DETAILS':
+      return { ...state, spillDetails: action.payload };
     case 'TOGGLE_LAYER': {
       const next = new Set(state.activeOverlays);
       if (next.has(action.payload)) {

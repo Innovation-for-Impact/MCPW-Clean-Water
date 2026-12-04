@@ -156,6 +156,20 @@ export default function IncidentsPage() {
       });
       dispatch({ type: 'SET_PIN', payload: { lat: inc.location.lat, lon: inc.location.lon, address: inc.location.address } });
       if (inc.buffer_radius_m) dispatch({ type: 'SET_BUFFER', payload: inc.buffer_radius_m });
+      dispatch({
+        type: 'SET_SPILL_DETAILS',
+        payload: {
+          material: inc.material,
+          materialDetail: inc.material_detail,
+          quantity: inc.quantity,
+          quantityUnit: inc.quantity_unit,
+          quantityGallons: inc.quantity_gallons,
+          waterBody: inc.water_body,
+          timeObserved: inc.time_observed,
+          reporterName: inc.reporter_name,
+          notes: inc.notes,
+        },
+      });
       dispatch({ type: 'SET_LOOKUP_RESULT', payload: lookupResult });
       navigate('/results');
     } catch (err) {

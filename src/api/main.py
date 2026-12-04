@@ -1,4 +1,7 @@
+import asyncio
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,13 +22,42 @@ from src.api.routes import (
     webhooks,
 )
 from src.logging_config import setup_logging
+from src.services.events import retry_pending_deliveries
+
+logger = logging.getLogger(__name__)
 
 setup_logging()
+
+WEBHOOK_RETRY_INTERVAL = int(os.environ.get("WEBHOOK_RETRY_INTERVAL", "60"))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(_webhook_retry_loop())
+    yield
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+
+
+async def _webhook_retry_loop():
+    while True:
+        await asyncio.sleep(WEBHOOK_RETRY_INTERVAL)
+        try:
+            retried = await retry_pending_deliveries()
+            if retried:
+                logger.info("Retried %d pending webhook deliveries", retried)
+        except Exception:
+            logger.exception("Webhook retry loop error")
+
 
 app = FastAPI(
     title="MCPW Clean Water API",
     description="Backend API for the Macomb County Public Works Clean Water incident response system.",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.state.limiter = limiter
