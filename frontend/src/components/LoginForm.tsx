@@ -35,7 +35,7 @@ export default function LoginForm() {
     <div className="login-page">
       <header className="header">
         <a href="/" className="header-logo">
-          <img src="/county-seal.png" alt="Macomb County Seal" className="logo-mark" />
+          <img src={`${import.meta.env.BASE_URL}county-seal.png`} alt="Macomb County Seal" className="logo-mark" />
           <div className="logo-text">
             <h1>Macomb County</h1>
             <span>Spill Response System</span>
