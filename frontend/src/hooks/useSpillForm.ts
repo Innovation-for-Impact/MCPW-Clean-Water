@@ -114,6 +114,8 @@ export function useSpillForm() {
       if (result.quantity != null) setQuantity(String(result.quantity));
       if (result.quantity_unit) setQuantityUnit(result.quantity_unit as QuantityUnit);
       if (result.water_body) setWaterBody(result.water_body as WaterBodyType);
+      if (result.reporter_name) setReporterName(result.reporter_name);
+      if (result.reporter_phone) setReporterPhone(result.reporter_phone);
       setNotes(rawText.trim());
       if (result.location && 'lat' in result.location && 'lon' in result.location) {
         dispatch({

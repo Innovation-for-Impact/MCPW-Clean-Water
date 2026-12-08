@@ -36,6 +36,8 @@ class ParseResponse(BaseModel):
     location: dict | None = None
     address_hint: str | None = None
     time_observed: str | None = None
+    reporter_name: str | None = None
+    reporter_phone: str | None = None
 
 
 @router.post("/incidents/parse", response_model=ParseResponse)
@@ -45,7 +47,7 @@ async def parse_incident_text(
 ):
     """Parse free-text spill description into structured incident fields.
 
-    Returns extracted fields (water_body, material, quantity, etc.).
+    Returns extracted fields (water_body, material, quantity, reporter, etc.).
     Frontend can use this for auto-fill during intake.
     """
     return await parse_spill_text(body.text)

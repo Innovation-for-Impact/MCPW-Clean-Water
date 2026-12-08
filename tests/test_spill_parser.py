@@ -97,3 +97,33 @@ class TestGeocodingIntegration:
         mock_geocode.return_value = None
         result = await parse_spill_text("200 gallons of diesel near 12 Mile Rd and Gratiot Ave, Mt Clemens")
         assert "location" not in result
+
+
+class TestReporterExtraction:
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_name_and_dashed_phone(self, mock_geocode):
+        result = await parse_spill_text(
+            "50 gallons of diesel in the Clinton River. Reported by Jane Smith, 586-555-0142."
+        )
+        assert result["reporter_name"] == "Jane Smith"
+        assert result["reporter_phone"] == "(586) 555-0142"
+
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_caller_label_and_paren_phone(self, mock_geocode):
+        result = await parse_spill_text("Caller: Mike O'Brien (586) 469-5325, sewage in a storm drain")
+        assert result["reporter_name"] == "Mike O'Brien"
+        assert result["reporter_phone"] == "(586) 469-5325"
+
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_plain_ten_digits_and_country_code(self, mock_geocode):
+        assert (await parse_spill_text("call back 5864695325"))["reporter_phone"] == "(586) 469-5325"
+        assert (await parse_spill_text("call +1 586 469 5325"))["reporter_phone"] == "(586) 469-5325"
+
+    @patch("src.services.spill_parser._geocode_address", new_callable=AsyncMock, return_value=None)
+    async def test_no_reporter_fields_when_absent(self, mock_geocode):
+        result = await parse_spill_text(
+            "about 1,500 gallons of diesel at 42.612345, -82.912345, noticed by a passerby 2 hours ago"
+        )
+        assert "reporter_name" not in result
+        assert "reporter_phone" not in result
+        assert result["quantity"] == 1500.0

@@ -154,6 +154,8 @@ export interface ParseResponse {
   location?: Record<string, unknown> | null;
   address_hint?: string | null;
   time_observed?: string | null;
+  reporter_name?: string | null;
+  reporter_phone?: string | null;
 }
 
 export type QuantityUnit = "gal" | "bbl" | "L" | "lb";

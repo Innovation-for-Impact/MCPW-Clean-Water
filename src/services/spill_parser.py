@@ -252,6 +252,32 @@ _DETAIL_RE = re.compile(
 )
 
 
+# ---------------------------------------------------------------------------
+# Reporter name + phone
+# ---------------------------------------------------------------------------
+# US phone: (586) 469-5325, 586-469-5325, 586.469.5325, 5864695325, +1 586 469 5325.
+# Lookarounds keep it from matching inside coordinates or longer digit runs.
+_PHONE_RE = re.compile(r"(?<![\w.])(?:\+?1[\s.-]?)?\(?([2-9]\d{2})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})(?![\w]|\.\d)")
+
+# Cue phrase (any case) followed by 1-3 capitalized words.
+_NAME_RE = re.compile(
+    r"(?i:\b(?:reported|called\s+in|spotted|noticed|observed|seen|found)\s+by"
+    r"|\b(?:reporter|caller|contact|my\s+name)\s*(?:is|:)"
+    r"|\bname\s*:)"
+    r"\s+([A-Z][a-zA-Z'\u2019-]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-zA-Z'\u2019-]+){0,2})"
+)
+
+
+def _extract_phone(text: str) -> str | None:
+    m = _PHONE_RE.search(text)
+    return f"({m.group(1)}) {m.group(2)}-{m.group(3)}" if m else None
+
+
+def _extract_name(text: str) -> str | None:
+    m = _NAME_RE.search(text)
+    return m.group(1).strip() if m else None
+
+
 async def parse_spill_text(text: str) -> dict:
     """Parse a free-text spill description into structured fields.
 
@@ -318,6 +344,14 @@ async def parse_spill_text(text: str) -> dict:
             if geocoded:
                 result["location"] = geocoded
                 result["address_hint"] = address
+
+    # --- Reporter ---
+    name = _extract_name(text)
+    if name:
+        result["reporter_name"] = name
+    phone = _extract_phone(text)
+    if phone:
+        result["reporter_phone"] = phone
 
     # --- Time ---
     time_result = _parse_time(text)
