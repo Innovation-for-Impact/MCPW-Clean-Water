@@ -474,7 +474,7 @@ SEED_CONTACTS = [
         "notes": "Spill cleanup contractor. Per Red Run Spill Response (Sept 2026).",
     },
     {
-        "agency": "Deotsch Environmental",
+        "agency": "Doetsch Environmental",
         "role": "response",
         "jurisdiction_id": "county_macomb",
         "jurisdiction_scope": "contractor",

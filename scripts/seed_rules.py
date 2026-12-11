@@ -278,7 +278,7 @@ SEED_RULES = [
     },
     {
         "jurisdiction_type": "county",
-        "contact_agency": "Deotsch Environmental",
+        "contact_agency": "Doetsch Environmental",
         "required": True,
         "deadline": "As directed by Environmental Engineer",
         "priority": 85,
