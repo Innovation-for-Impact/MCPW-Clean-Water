@@ -122,7 +122,7 @@ export default function SpillPin() {
     if (pinGraphicRef.current && sketchRef.current) {
       sketchRef.current.update(pinGraphicRef.current, { tool: 'move' });
     }
-  }, [state.pin, mapViewRef, updatePinGraphic]);
+  }, [state.pin, mapViewRef, mapReady, updatePinGraphic]);
 
   return null;
 }
